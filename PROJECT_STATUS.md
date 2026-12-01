@@ -18,7 +18,12 @@
 - Built PostgreSQL schema migrations (`001_m2_identity_and_profiles.up.sql` / `.down.sql`) and transactional migrator CLI.
 - Implemented guest sessions, optional Argon2id registration/login, rotating refresh tokens with reuse detection, logout, permanent account deletion, optional profile CRUD, transactional guest-to-registered work transition, session-bound CSRF protection, and per-route rate limiting.
 - Wired mobile-first optional Account & Profile panel in `frontend/` without gating guest access.
-- Added unit, API, security, and live PostgreSQL integration tests plus CI Postgres job.
+- Added unit, API, security, browser-level (`jsdom` + `tough-cookie`), and live PostgreSQL integration tests plus CI Postgres job.
+
+## Remaining Test Limitations
+
+- **Browser engine scope:** Browser-level flows run in `jsdom` + `tough-cookie` against a live Fastify server; CSS visual layout, browser-native `SameSite` policy enforcement, and real `<canvas>` rendering are not exercised in a real Chromium/WebKit engine (Playwright prebuilt browsers do not support macOS 12.7.6).
+- **Local Docker Desktop:** Containerized `docker compose up` integration runs via GitHub Actions CI until Docker Desktop is installed locally.
 
 ## Blockers & Pending Owner Decisions
 

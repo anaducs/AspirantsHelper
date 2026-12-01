@@ -12,7 +12,7 @@ All notable changes to **Aspirants Helper** will be documented in this file.
 - Added optional profile CRUD (`GET`, `PATCH`, `PUT`, `DELETE /api/v1/profile`).
 - Added session-bound HMAC CSRF protection (`X-CSRF-Token`), `HttpOnly`/`SameSite=Lax`/`Secure` cookie controls, and `@fastify/rate-limit` protections.
 - Updated mobile-first frontend UI (`frontend/index.html`, `frontend/assets/js/app.js`) with seamless guest initialization and optional account/profile controls.
-- Added M2 unit, API, security, and live PostgreSQL integration tests plus CI Postgres test job.
+- Added M2 unit, API, security, browser-level (`jsdom` + `tough-cookie`), and live PostgreSQL integration tests plus CI Postgres test job.
 
 ### M1 — Application Foundation (`m1/application-foundation`, 2026-12-01)
 - Added shared platform constants (`shared/constants/platform.js`) for upload ceilings, retention targets, job states, and queue names.

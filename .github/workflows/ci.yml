@@ -23,8 +23,9 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install backend and frontend dependencies
+      - name: Install root, backend, and frontend dependencies
         run: |
+          npm ci
           npm --prefix backend ci
           npm --prefix frontend ci
 

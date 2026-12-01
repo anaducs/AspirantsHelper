@@ -51,14 +51,20 @@ npm --prefix backend run migrate:down   # rolls back latest migration
 
 ### 4. Run Native Node.js Tests & Frontend Build
 ```bash
+npm ci
 npm --prefix backend ci
 npm --prefix frontend ci
 npm run lint:syntax
 npm test
+npm run test:browser
 # Optional live PostgreSQL integration suite:
 TEST_DATABASE_URL=postgresql://user:pass@127.0.0.1:5432/db npm run test:integration
 npm run build:frontend
 ```
+
+### 5. Current Test Scope & Known Limitations
+- **Browser-level DOM tests (`tests/browser/`):** Use `jsdom` + `tough-cookie` against a live Fastify HTTP server on `127.0.0.1:0` to verify real DOM events, `confirm()` prompts, `fetch` + `X-CSRF-Token` headers, `HttpOnly` cookie persistence across reloads, and form flows. `jsdom` does **not** test visual CSS layout, Chromium/WebKit-specific `SameSite` enforcement, or hardware-accelerated `<canvas>` rasterization (Playwright headless browser downloads are unsupported on the local macOS 12.7.6 host).
+- **Live Docker Compose runtime:** Multi-arch Docker image builds, Compose config validation, and PostgreSQL 17 integration tests run in GitHub Actions CI; local Compose orchestration awaits Docker Desktop installation on macOS.
 
 ## Documentation
 

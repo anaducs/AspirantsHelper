@@ -24,6 +24,12 @@ All production and worker dependencies must be pinned via lockfiles, audited for
 | `tailwindcss` | `^4.0.15` | MIT | Utility CSS framework (dev/build-time only) |
 | `@tailwindcss/cli` | `^4.0.15` | MIT | Static CSS bundle compiler (dev/build-time only) |
 
+### Root Dev/Testing (`package.json` + `package-lock.json`)
+| Package | Version Constraint | License | Purpose |
+|---|---|---|---|
+| `jsdom` | `^26.0.0` | MIT | Lightweight DOM + JS browser test environment |
+| `tough-cookie` | `^5.1.2` | BSD-3-Clause | Cookie-jar (`HttpOnly`/`SameSite`) fidelity in browser tests |
+
 ## Core Runtime & Infrastructure
 
 | Component | Technology | License | Notes |
