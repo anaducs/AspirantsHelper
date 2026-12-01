@@ -42,12 +42,21 @@ docker compose -p aspirants-test --env-file .env \
   up --build --abort-on-container-exit
 ```
 
-### 3. Run Native Node.js Tests & Frontend Build
+### 3. Database Migrations (PostgreSQL)
+```bash
+npm --prefix backend run migrate:up
+npm --prefix backend run migrate:status
+npm --prefix backend run migrate:down   # rolls back latest migration
+```
+
+### 4. Run Native Node.js Tests & Frontend Build
 ```bash
 npm --prefix backend ci
 npm --prefix frontend ci
 npm run lint:syntax
 npm test
+# Optional live PostgreSQL integration suite:
+TEST_DATABASE_URL=postgresql://user:pass@127.0.0.1:5432/db npm run test:integration
 npm run build:frontend
 ```
 
