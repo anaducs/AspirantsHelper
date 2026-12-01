@@ -11,12 +11,22 @@ All production and worker dependencies must be pinned via lockfiles, audited for
 | `@fastify/helmet` | `^13.0.1` | MIT | Security headers and CSP |
 | `@fastify/cors` | `^11.0.0` | MIT | Strict origin CORS enforcement |
 | `@fastify/cookie` | `^11.0.2` | MIT | Secure cookie parsing/signing foundation |
+| `@fastify/multipart` | `^9.0.3` (installed `9.4.0`) | MIT | Streaming multipart upload handling with 20 MB image limits |
 | `pg` | `^8.14.1` | MIT | PostgreSQL client pool |
 | `ioredis` | `^5.6.0` | MIT | Redis client |
 | `pino` | `^9.6.0` | MIT | Structured JSON logging with secret redaction |
 | `zod` | `^4.6.7` | MIT | Runtime schema & env validation (upgraded from `<4.6.6` due to GHSA-mrhx-c7xc-m3w5) |
 | `argon2` | `^0.43.0` | MIT | Argon2id password hashing (ships `linux-x64` and `linux-arm64` prebuilds) |
 | `@fastify/rate-limit` | `^10.2.2` | MIT | Per-route & global rate limiting with Redis/memory fallback |
+
+### Image Worker (`workers/image-worker/package.json` + `package-lock.json`)
+| Package | Version Constraint | License | Purpose |
+|---|---|---|---|
+| `sharp` | `^0.35.6` | Apache-2.0 (libvips LGPL-3.0 runtime) | High-precision server image resize, crop, `mozjpeg` compression, and compositing (upgraded from `<=0.35.5-rc.1` to resolve libvips/libheif/librsvg advisories) |
+| `fflate` | `^0.8.3` | MIT | Lightweight ZIP archive packaging for batch image downloads |
+| `fastify` | `^5.2.1` | MIT | Internal isolated worker HTTP service |
+| `pino` | `^9.6.0` | MIT | Worker structured logging |
+| `zod` | `^4.6.7` | MIT | Worker options validation |
 
 ### Frontend (`frontend/package.json` + `frontend/package-lock.json`)
 | Package | Version Constraint | License | Purpose |
