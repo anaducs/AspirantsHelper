@@ -1,0 +1,47 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*service-account*.json
+credentials*.json
+secrets/
+
+# Dependencies & Build Artifacts
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+coverage/
+.nyc_output/
+
+# Logs & Runtime Data
+logs/
+*.log
+npm-debug.log*
+tmp/
+temp/
+uploads/
+processed/
+storage/
+pgdata/
+redisdata/
+
+# IDE
+.vscode/
+.idea/

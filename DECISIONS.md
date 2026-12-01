@@ -1,0 +1,56 @@
+# Architecture & Engineering Decisions (`DECISIONS.md`)
+
+This document records material architectural, security, infrastructure, and dependency decisions for **Aspirants Helper**.
+
+---
+
+## ADR-001: Greenfield Repository Baseline & Monorepo Layout
+- **Date:** 2026-12-01
+- **Status:** Accepted (M0)
+- **Context:** Initial inspection of `/Users/anandu/aspirant helper` showed an empty directory (`0` files, no `.git`), and `anaducs/AspirantsHelper.git` on GitHub has no commits or branches.
+- **Decision:** Initialize a modular monorepo layout (`frontend/`, `backend/`, `workers/`, `shared/`, `infrastructure/`, `tests/`) with `main` as the default branch and milestone-driven delivery (`M0`–`M8`).
+- **Trade-offs:** Keeps shared schemas, queue contracts, Dockerfiles, and docs versioned together without premature microservice fragmentation, while still allowing worker pools to build, deploy, and scale independently.
+
+## ADR-002: Ephemeral Processing Only (No Server Document Vault)
+- **Date:** 2026-12-01
+- **Status:** Final (Product Mandate)
+- **Context:** Handling Indian government exam candidates' photographs, signatures, IDs, and certificates carries high privacy and liability risk.
+- **Decision:** Never store user documents permanently in PostgreSQL or server-side object storage. Enforce short-lived retention (1–2 hours for guests, up to 24 hours for registered users) and independent cleanup workers. Persistent user storage is delegated solely to the user's own Google Drive when explicitly connected.
+
+## ADR-003: Google Drive Least-Privilege Integration (`drive.file` + Picker API)
+- **Date:** 2026-12-01
+- **Status:** Accepted for M6
+- **Context:** Broad scopes (`drive`, `drive.readonly`) trigger restrictive Google verification/CASA security assessments and violate least-privilege principles.
+- **Decision:** Use OAuth 2.0 Web Server Flow with the narrow `https://www.googleapis.com/auth/drive.file` scope plus the Google Picker API.
+  - Access is restricted to files created by Aspirants Helper and files explicitly selected by the user via Picker.
+  - Refresh tokens remain encrypted at rest on the backend and are never exposed to browser JavaScript; short-lived access tokens are passed to Picker only when needed (`include_granted_scopes=false`).
+  - Design behind a storage-provider interface so future providers (e.g., OneDrive/Dropbox) can be added without rewriting tool workflows.
+
+## ADR-004: Dependency & Licensing Guardrails (Avoid AGPL Network Trigger)
+- **Date:** 2026-12-01
+- **Status:** Accepted (Pending M4/M7 Library Benchmarks)
+- **Context:** Several popular PDF engines (notably **PyMuPDF**) use **AGPL-3.0**, which requires open-sourcing the entire network-facing application or purchasing a commercial license.
+- **Decision:** Standardize on permissively licensed components unless the owner explicitly approves a commercial license:
+  - Image worker: `sharp` (Apache-2.0)
+  - Standard PDF worker: `qpdf` (Apache-2.0), `pdf-lib` (MIT), and `pdfium` (BSD) for rendering
+  - OCR worker: `tesseract` (Apache-2.0)
+  - Advanced Python PDF worker (M7): `pdfplumber` (MIT) / `pypdf` (BSD-3-Clause); `pikepdf` (MPL-2.0, file-level copyleft only if modified) under review if needed
+  - Queue & Data: `BullMQ` (MIT), Redis, PostgreSQL
+- **Trade-offs:** Slightly more integration glue than an all-in-one AGPL engine, but avoids AGPL viral obligations and unexpected licensing costs.
+
+## ADR-005: Hybrid Client/Server Processing & Independent Queues
+- **Date:** 2026-12-01
+- **Status:** Accepted
+- **Context:** Lightweight operations (simple crop/resize/compress preview) are fast and private in-browser, while heavy PDF merges, OCR, and batch ZIPs require server isolation.
+- **Decision:** Run lightweight interactive previews/transforms in-browser where reliable, and route heavy jobs through dedicated BullMQ queues (`image-queue`, `pdf-queue`, `ocr-queue`, `advanced-pdf-queue`, `cleanup-queue`) with strict server-side magic-byte validation, per-tool size caps (<= 20–50 MB; 100 MB platform max), and bounded retries.
+
+## ADR-006: Mandatory Docker Architecture, Multi-Arch Images & Environment Separation
+- **Date:** 2026-12-01
+- **Status:** Accepted (Owner Mandate)
+- **Context:** Development happens on macOS (Docker Desktop) and production deployment targets Ubuntu on Oracle Cloud (Docker Engine), potentially spanning `arm64` (Apple Silicon / Oracle Ampere) and `amd64` CPU architectures.
+- **Decision:**
+  1. **Docker is mandatory** across local development (Docker Desktop + Docker Compose) and deployment (Docker Engine on Ubuntu Oracle Cloud).
+  2. **Do not introduce Kubernetes** at this stage; Compose / host-managed containers keep operational overhead proportional to early-stage capacity.
+  3. **Separate Dockerfiles** for each independently deployable service and worker (`nginx`, `backend`, `image-worker`, `pdf-worker`, `ocr-worker`, `advanced-pdf-worker`), producing **versioned, multi-architecture images** (`linux/amd64`, `linux/arm64`) so identical artifacts run locally and in Oracle Cloud.
+  4. **Strict environment separation:** Separate `development`, `testing`, and `production` configurations (`compose` overrides / env files). Secrets must be injected at runtime and **never baked into images**.
+  5. **Minimal persistent volumes:** Attach persistent volumes only where stateful data requires it (e.g., PostgreSQL data, required Redis/monitoring/TLS state). Ephemeral uploaded/processed files remain strictly governed by the temporary retention and cleanup policy.
