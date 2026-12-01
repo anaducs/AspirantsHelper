@@ -37,7 +37,8 @@ const envSchema = z.object({
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.platformMax).default(UPLOAD_LIMITS_MB.platformMax),
   IMAGE_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.image).default(UPLOAD_LIMITS_MB.image),
   PDF_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.pdf).default(UPLOAD_LIMITS_MB.pdf),
-  OCR_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.ocr).default(UPLOAD_LIMITS_MB.ocr)
+  OCR_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.ocr).default(UPLOAD_LIMITS_MB.ocr),
+  IMAGE_WORKER_URL: z.string().optional().default('')
 });
 
 function requireNonPlaceholderSecret(name, value, isProd) {
@@ -104,6 +105,9 @@ export function loadConfig(rawEnv = process.env) {
       image: data.IMAGE_MAX_UPLOAD_MB,
       pdf: data.PDF_MAX_UPLOAD_MB,
       ocr: data.OCR_MAX_UPLOAD_MB
+    }),
+    workers: Object.freeze({
+      imageWorkerUrl: data.IMAGE_WORKER_URL.trim()
     })
   });
 }

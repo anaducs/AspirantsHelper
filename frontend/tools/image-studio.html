@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e3a8a">
+  <title>Photo &amp; Signature Studio — Aspirants Helper</title>
+  <link rel="stylesheet" href="/assets/styles/app.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased flex flex-col">
+  <header class="sticky top-0 z-20 bg-blue-950 text-white border-b border-blue-900">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2 text-sm font-semibold text-white hover:text-amber-300">
+        <span>&larr; Aspirants Helper</span>
+      </a>
+      <span class="text-xs text-blue-200">Photo &amp; Signature Studio (Guest Ready)</span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <div id="studio-feedback" class="hidden rounded-lg px-3 py-2 text-xs"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-7 space-y-4 rounded-2xl bg-white border border-slate-200 p-5">
+        <h1 class="text-lg font-bold text-slate-900">Single Image Preparation</h1>
+        <div>
+          <label for="single-file" class="block text-xs font-medium text-slate-700">Source Image (JPEG, PNG, WebP — max 20 MB)</label>
+          <input id="single-file" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-xs text-slate-700">
+        </div>
+
+        <div>
+          <label for="preset-select" class="block text-xs font-medium text-slate-700">Preset (Optional)</label>
+          <select id="preset-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="">Custom settings</option>
+          </select>
+          <p id="preset-disclaimer" class="mt-1 text-xs text-amber-700">Custom dimensions and file-size targets.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="opt-width" class="block text-xs font-medium text-slate-700">Width (px)</label>
+            <input id="opt-width" type="number" min="16" max="6000" placeholder="276" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-height" class="block text-xs font-medium text-slate-700">Height (px)</label>
+            <input id="opt-height" type="number" min="16" max="6000" placeholder="354" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-fit" class="block text-xs font-medium text-slate-700">Aspect Fit</label>
+            <select id="opt-fit" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm">
+              <option value="cover">Cover (Crop)</option>
+              <option value="contain">Contain (Pad)</option>
+              <option value="fill">Fill (Stretch)</option>
+              <option value="inside">Inside</option>
+            </select>
+          </div>
+          <div>
+            <label for="opt-min-kb" class="block text-xs font-medium text-slate-700">Min Size (KB)</label>
+            <input id="opt-min-kb" type="number" min="1" placeholder="20" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-max-kb" class="block text-xs font-medium text-slate-700">Max Size (KB)</label>
+            <input id="opt-max-kb" type="number" min="1" placeholder="50" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-dpi" class="block text-xs font-medium text-slate-700">DPI Metadata</label>
+            <input id="opt-dpi" type="number" min="72" max="1200" value="200" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-format" class="block text-xs font-medium text-slate-700">Format</label>
+            <select id="opt-format" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm">
+              <option value="jpeg">JPEG</option>
+              <option value="png">PNG</option>
+              <option value="webp">WebP</option>
+            </select>
+          </div>
+          <div>
+            <label for="opt-quality" class="block text-xs font-medium text-slate-700">Quality (10–100)</label>
+            <input id="opt-quality" type="number" min="10" max="100" value="90" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-rotate" class="block text-xs font-medium text-slate-700">Rotate (deg)</label>
+            <input id="opt-rotate" type="number" min="-360" max="360" value="0" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-brightness" class="block text-xs font-medium text-slate-700">Brightness</label>
+            <input id="opt-brightness" type="number" step="0.05" min="0.5" max="1.5" value="1" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-contrast" class="block text-xs font-medium text-slate-700">Contrast</label>
+            <input id="opt-contrast" type="number" step="0.05" min="0.5" max="2.0" value="1" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700">
+              <input id="opt-clean-sig" type="checkbox" class="rounded border-slate-300">
+              Clean white signature paper
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-100">
+          <div>
+            <label for="opt-name" class="block text-xs font-medium text-slate-700">Name Overlay (optional)</label>
+            <input id="opt-name" type="text" maxlength="80" placeholder="CANDIDATE NAME" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div>
+            <label for="opt-date" class="block text-xs font-medium text-slate-700">DOB / Date of Photo (optional)</label>
+            <input id="opt-date" type="text" maxlength="40" placeholder="DOP: 01-12-2026" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button id="process-browser-btn" type="button" class="rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-600">
+            Preview in Browser (Offline)
+          </button>
+          <button id="process-server-btn" type="button" class="rounded-lg bg-blue-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+            Process with Server Sharp
+          </button>
+        </div>
+      </section>
+
+      <section class="lg:col-span-5 space-y-4 rounded-2xl bg-white border border-slate-200 p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Live Output Preview</h2>
+          <button id="download-btn" type="button" disabled class="rounded-lg bg-slate-900 disabled:opacity-40 px-3 py-1.5 text-xs font-semibold text-white">
+            Download Output
+          </button>
+        </div>
+        <div class="min-h-48 rounded-xl bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center p-4">
+          <span id="preview-empty" class="text-xs text-slate-500">Processed preview will appear here</span>
+          <img id="preview-image" alt="Processed preview" class="hidden max-h-64 object-contain border border-slate-300 bg-white">
+        </div>
+        <p id="preview-meta" class="text-xs font-medium text-slate-700"></p>
+        <ul id="validation-list" class="space-y-1 text-xs"></ul>
+      </section>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+        <h2 class="text-base font-bold text-slate-900">Photo + Signature Sheet Composer</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="compose-photo" class="block text-xs font-medium text-slate-700">Photo</label>
+            <input id="compose-photo" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-xs">
+          </div>
+          <div>
+            <label for="compose-signature" class="block text-xs font-medium text-slate-700">Signature</label>
+            <input id="compose-signature" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-xs">
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <select id="compose-layout" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+            <option value="vertical">Vertical (Photo above Signature)</option>
+            <option value="horizontal">Horizontal (Side by Side)</option>
+          </select>
+          <button id="compose-btn" type="button" class="rounded-lg bg-blue-900 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+            Compose Sheet
+          </button>
+        </div>
+      </section>
+
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+        <h2 class="text-base font-bold text-slate-900">Batch Processing &amp; ZIP Download</h2>
+        <p class="text-xs text-slate-600">Applies current dimensions, format, and size settings to up to 20 images.</p>
+        <input id="batch-files" type="file" multiple accept="image/jpeg,image/png,image/webp" class="block w-full text-xs">
+        <button id="batch-zip-btn" type="button" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+          Process Batch &amp; Download ZIP
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/tools/image-studio.js"></script>
+</body>
+</html>
+
