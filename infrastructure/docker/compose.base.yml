@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aspirants_helper}
+      POSTGRES_USER: ${POSTGRES_USER:-aspirants_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aspirants_app} -d ${POSTGRES_DB:-aspirants_helper}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"]
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=${REDIS_PASSWORD} redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      APP_PORT: ${APP_PORT:-3000}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?TOKEN_ENCRYPTION_KEY is required}
+      CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET is required}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-aspirants_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-aspirants_helper}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      GUEST_RETENTION_MINUTES: ${GUEST_RETENTION_MINUTES:-90}
+      USER_RETENTION_HOURS: ${USER_RETENTION_HOURS:-24}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+      IMAGE_MAX_UPLOAD_MB: ${IMAGE_MAX_UPLOAD_MB:-20}
+      PDF_MAX_UPLOAD_MB: ${PDF_MAX_UPLOAD_MB:-50}
+      OCR_MAX_UPLOAD_MB: ${OCR_MAX_UPLOAD_MB:-25}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+      - edge
+
+  nginx:
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - edge
+
+networks:
+  internal:
+    driver: bridge
+    internal: true
+  edge:
+    driver: bridge

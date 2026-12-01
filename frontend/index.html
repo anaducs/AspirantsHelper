@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e3a8a">
+  <title>Aspirants Helper — Exam Document Preparation</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/styles/app.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased flex flex-col">
+  <header class="sticky top-0 z-20 bg-blue-950 text-white border-b border-blue-900">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-blue-950 font-bold text-sm">AH</span>
+        <div>
+          <h1 class="text-base font-semibold leading-tight">Aspirants Helper</h1>
+          <p class="text-xs text-blue-200">Exam Document Preparation</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="api-status-badge" class="inline-flex items-center gap-1.5 rounded-full bg-blue-900 px-2.5 py-1 text-xs font-medium text-blue-100">
+          <span class="h-2 w-2 rounded-full bg-slate-400" id="api-status-dot"></span>
+          <span id="api-status-text">Checking API…</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <section class="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+      <div class="inline-flex items-center rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 text-xs font-medium">
+        Guest access enabled — no sign-up required
+      </div>
+      <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+        Prepare exam-ready photos, signatures, and PDFs accurately
+      </h2>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Built for Indian government and public-service recruitment portals. Temporary files are automatically deleted—Aspirants Helper never stores permanent copies on its servers.
+      </p>
+      <div id="retention-banner" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
+        Loading platform retention and upload limits…
+      </div>
+    </section>
+
+    <section aria-labelledby="tools-heading" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="tools-heading" class="text-sm font-semibold uppercase tracking-wider text-slate-500">
+          Platform Modules
+        </h3>
+        <span class="text-xs text-slate-500">Milestone Rollout</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="modules-grid">
+        <article class="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">M3</span>
+            <h4 class="mt-2 font-semibold text-slate-900">Photo &amp; Signature Studio</h4>
+            <p class="mt-1 text-xs text-slate-600">Exact pixel resize, target KB compression, crop, format conversion, and name/DOB overlays.</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500" data-module-status="imageTools">Status: Planned</span>
+        </article>
+
+        <article class="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">M4</span>
+            <h4 class="mt-2 font-semibold text-slate-900">Standard PDF Toolkit</h4>
+            <p class="mt-1 text-xs text-slate-600">Merge, split, compress, rotate, reorder, watermark, and convert images to PDF.</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500" data-module-status="pdfTools">Status: Planned</span>
+        </article>
+
+        <article class="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">M5</span>
+            <h4 class="mt-2 font-semibold text-slate-900">Examination Preset Assistant</h4>
+            <p class="mt-1 text-xs text-slate-600">Notification-specific requirements sourced and versioned from official recruitment notices.</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500" data-module-status="examinations">Status: Planned</span>
+        </article>
+
+        <article class="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">M6</span>
+            <h4 class="mt-2 font-semibold text-slate-900">Google Drive Integration</h4>
+            <p class="mt-1 text-xs text-slate-600">Optional user-owned storage via OAuth 2.0 (drive.file) and Google Picker.</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500" data-module-status="googleDrive">Status: Planned</span>
+        </article>
+
+        <article class="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">M7</span>
+            <h4 class="mt-2 font-semibold text-slate-900">OCR &amp; Document Tools</h4>
+            <p class="mt-1 text-xs text-slate-600">Searchable PDF generation and text extraction isolated in dedicated workers.</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500" data-module-status="ocr">Status: Planned</span>
+        </article>
+
+        <article class="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">M2</span>
+            <h4 class="mt-2 font-semibold text-slate-900">Guest &amp; Optional Profile</h4>
+            <p class="mt-1 text-xs text-slate-600">Instant guest sessions with optional account profiles for saved exam preferences.</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500" data-module-status="auth">Status: Planned</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="max-w-5xl mx-auto px-4 py-4 text-xs text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
+      <span>Aspirants Helper — Privacy-first ephemeral document preparation</span>
+      <span>No permanent server-side document vault</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>
