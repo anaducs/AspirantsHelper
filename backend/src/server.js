@@ -2,6 +2,8 @@ import { loadConfig } from './config/env.js';
 import { createLogger } from './config/logger.js';
 import { createDatabaseClient } from './storage/database.js';
 import { createRedisClient } from './storage/redis.js';
+import { createPostgresIdentityRepo } from './storage/repositories/postgres-identity-repo.js';
+import { createMemoryIdentityRepo } from './storage/repositories/memory-identity-repo.js';
 import { buildApp } from './app.js';
 
 const config = loadConfig();
@@ -9,7 +11,15 @@ const logger = createLogger(config.logLevel);
 const db = createDatabaseClient(config.databaseUrl);
 const redis = createRedisClient(config.redisUrl);
 
-const app = await buildApp({ config, db, redis, logger });
+if (config.isProd && !db.configured) {
+  throw new Error('PostgreSQL database must be configured in production.');
+}
+
+const identityRepo = db.configured
+  ? createPostgresIdentityRepo(db.pool)
+  : createMemoryIdentityRepo();
+
+const app = await buildApp({ config, db, redis, identityRepo, logger });
 
 async function shutdown(signal) {
   logger.info({ signal }, 'Shutting down gracefully');

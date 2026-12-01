@@ -2,7 +2,12 @@ import Fastify from 'fastify';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
 import { createLogger } from './config/logger.js';
+import { buildSessionResolver } from './auth/middleware.js';
+import { registerAuthRoutes } from './auth/routes.js';
+import { registerProfileRoutes } from './profiles/routes.js';
+import { createMemoryIdentityRepo } from './storage/repositories/memory-identity-repo.js';
 import { registerHealthRoutes } from './api/routes/health.js';
 import { registerModulePlaceholders } from './api/routes/placeholders.js';
 
@@ -10,8 +15,9 @@ import { registerModulePlaceholders } from './api/routes/placeholders.js';
  * Build and configure the Fastify application instance.
  * Accepts injected dependencies so tests can run cleanly with stubs or live containers.
  */
-export async function buildApp({ config, db, redis, logger }) {
+export async function buildApp({ config, db, redis, identityRepo, logger }) {
   const appLogger = logger ?? createLogger(config.logLevel);
+  const resolvedIdentityRepo = identityRepo ?? createMemoryIdentityRepo();
 
   const app = Fastify({
     loggerInstance: appLogger,
@@ -48,6 +54,16 @@ export async function buildApp({ config, db, redis, logger }) {
     secret: config.secrets.sessionSecret
   });
 
+  await app.register(rateLimit, {
+    max: config.rateLimit.globalMax,
+    timeWindow: '1 minute',
+    skipOnError: true,
+    redis: redis?.configured && redis.client ? redis.client : undefined
+  });
+
+  const resolveActor = buildSessionResolver(resolvedIdentityRepo);
+  app.addHook('onRequest', resolveActor);
+
   app.setErrorHandler((error, request, reply) => {
     if (error.message === 'Origin not allowed by CORS') {
       reply.code(403).send({ error: 'CORS_FORBIDDEN', message: 'Origin is not permitted.' });
@@ -57,12 +73,19 @@ export async function buildApp({ config, db, redis, logger }) {
     const statusCode = error.statusCode && error.statusCode >= 400 ? error.statusCode : 500;
     request.log.error({ err: error, statusCode }, 'Request failed');
     reply.code(statusCode).send({
-      error: statusCode >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR',
+      error:
+        statusCode === 429
+          ? 'RATE_LIMITED'
+          : statusCode >= 500
+            ? 'INTERNAL_ERROR'
+            : 'REQUEST_ERROR',
       message: config.isProd && statusCode >= 500 ? 'An unexpected error occurred.' : error.message
     });
   });
 
   await registerHealthRoutes(app, { config, db, redis });
+  await registerAuthRoutes(app, { config, identityRepo: resolvedIdentityRepo });
+  await registerProfileRoutes(app, { config, identityRepo: resolvedIdentityRepo });
   await registerModulePlaceholders(app);
 
   return app;
