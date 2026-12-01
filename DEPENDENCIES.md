@@ -26,3 +26,4 @@ All production and worker dependencies must be pinned via lockfiles, audited for
 | Advanced Python PDF | **PyMuPDF** | **AGPL-3.0** / Commercial | **Rejected** unless owner approves a paid commercial license (AGPL triggers network copyleft) |
 
 *Version numbers and `npm audit` / container vulnerability checks will be recorded here as packages are installed in M1–M7.*
+
