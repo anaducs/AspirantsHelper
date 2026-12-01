@@ -15,12 +15,20 @@ All production and worker dependencies must be pinned via lockfiles, audited for
 | `ioredis` | `^5.6.0` | MIT | Redis client |
 | `pino` | `^9.6.0` | MIT | Structured JSON logging with secret redaction |
 | `zod` | `^4.6.7` | MIT | Runtime schema & env validation (upgraded from `<4.6.6` due to GHSA-mrhx-c7xc-m3w5) |
+| `argon2` | `^0.43.0` | MIT | Argon2id password hashing (ships `linux-x64` and `linux-arm64` prebuilds) |
+| `@fastify/rate-limit` | `^10.2.2` | MIT | Per-route & global rate limiting with Redis/memory fallback |
 
 ### Frontend (`frontend/package.json` + `frontend/package-lock.json`)
 | Package | Version Constraint | License | Purpose |
 |---|---|---|---|
 | `tailwindcss` | `^4.0.15` | MIT | Utility CSS framework (dev/build-time only) |
 | `@tailwindcss/cli` | `^4.0.15` | MIT | Static CSS bundle compiler (dev/build-time only) |
+
+### Root Dev/Testing (`package.json` + `package-lock.json`)
+| Package | Version Constraint | License | Purpose |
+|---|---|---|---|
+| `jsdom` | `^26.0.0` | MIT | Lightweight DOM + JS browser test environment |
+| `tough-cookie` | `^5.1.2` | BSD-3-Clause | Cookie-jar (`HttpOnly`/`SameSite`) fidelity in browser tests |
 
 ## Core Runtime & Infrastructure
 

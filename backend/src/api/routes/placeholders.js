@@ -1,8 +1,6 @@
 import { API_PREFIX } from '../../../../shared/constants/platform.js';
 
 const PLANNED_MODULES = [
-  { prefix: '/auth', milestone: 'M2', description: 'Guest sessions and optional user accounts' },
-  { prefix: '/profile', milestone: 'M2', description: 'Registered user profile preferences' },
   { prefix: '/image', milestone: 'M3', description: 'Image resize, compress, crop, convert, and text overlay' },
   { prefix: '/pdf', milestone: 'M4', description: 'Standard PDF processing tools' },
   { prefix: '/jobs', milestone: 'M4', description: 'Async job orchestration and status' },

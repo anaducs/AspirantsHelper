@@ -19,6 +19,9 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
+        <span id="session-pill" class="inline-flex items-center rounded-full bg-blue-900 px-2.5 py-1 text-xs font-medium text-blue-100">
+          Session: Initializing…
+        </span>
         <span id="api-status-badge" class="inline-flex items-center gap-1.5 rounded-full bg-blue-900 px-2.5 py-1 text-xs font-medium text-blue-100">
           <span class="h-2 w-2 rounded-full bg-slate-400" id="api-status-dot"></span>
           <span id="api-status-text">Checking API…</span>
@@ -40,6 +43,112 @@
       </p>
       <div id="retention-banner" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
         Loading platform retention and upload limits…
+      </div>
+    </section>
+
+    <section aria-labelledby="account-heading" class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h3 id="account-heading" class="text-base font-semibold text-slate-900">
+            Account &amp; Profile <span class="text-xs font-normal text-slate-500">(Optional)</span>
+          </h3>
+          <p id="account-summary" class="text-xs text-slate-600">
+            You can use image and PDF tools immediately as a guest. Create an account only if you want saved exam preferences.
+          </p>
+        </div>
+        <button id="toggle-account-panel" type="button" class="self-start sm:self-auto rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          Manage Optional Account
+        </button>
+      </div>
+
+      <div id="account-panel" class="hidden space-y-4 border-t border-slate-100 pt-4">
+        <div id="account-feedback" class="hidden rounded-lg px-3 py-2 text-xs"></div>
+
+        <div id="guest-auth-forms" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form id="register-form" class="space-y-3 rounded-xl bg-slate-50 p-4 border border-slate-200">
+            <h4 class="text-sm font-semibold text-slate-900">Create Optional Account</h4>
+            <p class="text-xs text-slate-600">Current guest session work transfers automatically on sign-up.</p>
+            <div>
+              <label for="reg-email" class="block text-xs font-medium text-slate-700">Email</label>
+              <input id="reg-email" type="email" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label for="reg-password" class="block text-xs font-medium text-slate-700">Password (min 10 characters)</label>
+              <input id="reg-password" type="password" minlength="10" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label for="reg-name" class="block text-xs font-medium text-slate-700">Full Name (optional)</label>
+              <input id="reg-name" type="text" maxlength="120" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            </div>
+            <button type="submit" class="w-full rounded-lg bg-blue-900 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+              Register &amp; Keep Guest Work
+            </button>
+          </form>
+
+          <form id="login-form" class="space-y-3 rounded-xl bg-slate-50 p-4 border border-slate-200">
+            <h4 class="text-sm font-semibold text-slate-900">Sign In</h4>
+            <p class="text-xs text-slate-600">Active guest session work also transfers when signing in.</p>
+            <div>
+              <label for="login-email" class="block text-xs font-medium text-slate-700">Email</label>
+              <input id="login-email" type="email" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label for="login-password" class="block text-xs font-medium text-slate-700">Password</label>
+              <input id="login-password" type="password" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            </div>
+            <button type="submit" class="w-full rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700">
+              Sign In
+            </button>
+          </form>
+        </div>
+
+        <div id="user-profile-panel" class="hidden space-y-4">
+          <form id="profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 border border-slate-200">
+            <div class="sm:col-span-2 flex items-center justify-between">
+              <h4 class="text-sm font-semibold text-slate-900">Saved Profile Preferences</h4>
+              <span id="profile-email-display" class="text-xs text-slate-600"></span>
+            </div>
+            <div>
+              <label for="prof-name" class="block text-xs font-medium text-slate-700">Full Name</label>
+              <input id="prof-name" type="text" maxlength="120" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label for="prof-dob" class="block text-xs font-medium text-slate-700">Date of Birth</label>
+              <input id="prof-dob" type="date" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label for="prof-lang" class="block text-xs font-medium text-slate-700">Preferred Language</label>
+              <select id="prof-lang" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="ta">Tamil</option>
+                <option value="te">Telugu</option>
+                <option value="kn">Kannada</option>
+                <option value="ml">Malayalam</option>
+                <option value="bn">Bengali</option>
+                <option value="mr">Marathi</option>
+              </select>
+            </div>
+            <div>
+              <label for="prof-exams" class="block text-xs font-medium text-slate-700">Exam Preferences (comma-separated)</label>
+              <input id="prof-exams" type="text" placeholder="UPSC, SSC, IBPS" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            </div>
+            <div class="sm:col-span-2 flex flex-wrap gap-2 pt-1">
+              <button type="submit" class="rounded-lg bg-blue-900 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+                Save Profile
+              </button>
+              <button id="clear-profile-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                Clear Profile Fields
+              </button>
+              <button id="logout-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                Sign Out
+              </button>
+              <button id="delete-account-btn" type="button" class="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100">
+                Delete Account
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -99,11 +208,11 @@
 
         <article class="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
           <div>
-            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">M2</span>
+            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">M2</span>
             <h4 class="mt-2 font-semibold text-slate-900">Guest &amp; Optional Profile</h4>
             <p class="mt-1 text-xs text-slate-600">Instant guest sessions with optional account profiles for saved exam preferences.</p>
           </div>
-          <span class="text-xs font-medium text-slate-500" data-module-status="auth">Status: Planned</span>
+          <span class="text-xs font-medium text-slate-500" data-module-status="auth">Status: Active</span>
         </article>
       </div>
     </section>

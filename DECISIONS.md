@@ -54,3 +54,14 @@ This document records material architectural, security, infrastructure, and depe
   3. **Separate Dockerfiles** for each independently deployable service and worker (`nginx`, `backend`, `image-worker`, `pdf-worker`, `ocr-worker`, `advanced-pdf-worker`), producing **versioned, multi-architecture images** (`linux/amd64`, `linux/arm64`) so identical artifacts run locally and in Oracle Cloud.
   4. **Strict environment separation:** Separate `development`, `testing`, and `production` configurations (`compose` overrides / env files). Secrets must be injected at runtime and **never baked into images**.
   5. **Minimal persistent volumes:** Attach persistent volumes only where stateful data requires it (e.g., PostgreSQL data, required Redis/monitoring/TLS state). Ephemeral uploaded/processed files remain strictly governed by the temporary retention and cleanup policy.
+
+## ADR-007: Identity, Argon2id Hashing, Session Rotation & Guest-to-User Transition (M2)
+- **Date:** 2026-12-01
+- **Status:** Accepted (M2)
+- **Context:** Candidates must be able to use tools as guests without registration, optionally register or sign in without losing active guest work, and rely on strong session/CSRF protections without storing user documents in PostgreSQL.
+- **Decision:**
+  1. **Argon2id hashing:** Use `argon2` (`argon2id`, 19 MiB memory cost, 2 iterations, parallelism 1) with a constant-time dummy verification path when an email does not exist.
+  2. **Opaque hashed session & refresh tokens:** Issue 256-bit random tokens in `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production/HTTPS) and store only SHA-256 hashes in PostgreSQL (`guest_sessions`, `user_sessions`). Rotate refresh tokens on `/auth/refresh` and revoke all active user sessions on refresh-token reuse.
+  3. **Session-bound HMAC CSRF tokens:** Derive/verify `X-CSRF-Token` via `HMAC-SHA256(CSRF_SECRET, sessionId:nonce)` in constant time for authenticated state-changing requests.
+  4. **Transactional guest-to-registered transition:** When registering or logging in with an active unconverted guest cookie, atomically mark `guest_sessions.converted_user_id` and transfer active non-expired `temporary_jobs` metadata to the registered account, then clear the guest cookie.
+  5. **Optional profile & zero document storage:** `user_profiles` stores only optional personal preferences (`full_name`, `date_of_birth`, `preferred_language`, `exam_preferences`); uploaded files remain strictly outside PostgreSQL.

@@ -36,8 +36,8 @@ export async function registerHealthRoutes(app, { config, db, redis }) {
     },
     uploadLimitsMb: config.uploadLimitsMb,
     modules: {
-      auth: 'planned-m2',
-      profiles: 'planned-m2',
+      auth: 'active',
+      profiles: 'active',
       imageTools: 'planned-m3',
       pdfTools: 'planned-m4',
       examinations: 'planned-m5',
