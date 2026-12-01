@@ -28,6 +28,12 @@ const envSchema = z.object({
     .max(RETENTION_DEFAULTS.registeredHours)
     .default(RETENTION_DEFAULTS.registeredHours),
 
+  GUEST_SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+  USER_SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(14),
+  RATE_LIMIT_MAX: z.coerce.number().int().min(10).max(5000).default(120),
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(3).max(500).default(15),
+
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.platformMax).default(UPLOAD_LIMITS_MB.platformMax),
   IMAGE_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.image).default(UPLOAD_LIMITS_MB.image),
   PDF_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.pdf).default(UPLOAD_LIMITS_MB.pdf),
@@ -83,6 +89,15 @@ export function loadConfig(rawEnv = process.env) {
     retention: Object.freeze({
       guestMinutes: data.GUEST_RETENTION_MINUTES,
       userHours: data.USER_RETENTION_HOURS
+    }),
+    sessions: Object.freeze({
+      guestTtlHours: data.GUEST_SESSION_TTL_HOURS,
+      userTtlHours: data.USER_SESSION_TTL_HOURS,
+      refreshTtlDays: data.REFRESH_TOKEN_TTL_DAYS
+    }),
+    rateLimit: Object.freeze({
+      globalMax: data.RATE_LIMIT_MAX,
+      authMax: data.AUTH_RATE_LIMIT_MAX
     }),
     uploadLimitsMb: Object.freeze({
       platformMax: data.MAX_UPLOAD_MB,
