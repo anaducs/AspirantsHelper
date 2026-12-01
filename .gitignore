@@ -29,18 +29,19 @@ dist/
 build/
 coverage/
 .nyc_output/
+frontend/assets/styles/app.css
 
 # Logs & Runtime Data
 logs/
 *.log
 npm-debug.log*
-tmp/
-temp/
-uploads/
-processed/
-storage/
-pgdata/
-redisdata/
+/tmp/
+/temp/
+/uploads/
+/processed/
+/storage/
+/pgdata/
+/redisdata/
 
 # IDE
 .vscode/

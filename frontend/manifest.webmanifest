@@ -1,0 +1,9 @@
+{
+  "name": "Aspirants Helper",
+  "short_name": "AspirantsHelper",
+  "description": "Mobile-first India examination document preparation platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a"
+}

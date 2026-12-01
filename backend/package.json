@@ -1,0 +1,26 @@
+{
+  "name": "@aspirants-helper/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Main API backend for Aspirants Helper",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test ../tests/api/*.test.js ../tests/security/*.test.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^11.0.0",
+    "@fastify/helmet": "^13.0.1",
+    "fastify": "^5.2.1",
+    "ioredis": "^5.6.0",
+    "pg": "^8.14.1",
+    "pino": "^9.6.0",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

@@ -12,27 +12,49 @@ Mobile-first, India-focused examination-document preparation platform helping ca
 
 ## Architecture & Container Strategy
 
-- **Frontend:** Vanilla JavaScript, Tailwind CSS (mobile-first PWA)
-- **Reverse Proxy:** Nginx (TLS termination, request limits, routing)
-- **Main Backend:** Node.js (v22+)
-- **Database:** PostgreSQL (accounts, profiles, versioned exam presets, short-lived job metadata, admin audit logs)
-- **Queue:** Redis + BullMQ (`image-queue`, `pdf-queue`, `ocr-queue`, `advanced-pdf-queue`, `cleanup-queue`)
-- **Workers:** Independently deployable Dockerized worker pools:
-  - Image worker (`sharp`)
-  - Standard PDF worker (`qpdf` / `pdf-lib` / `pdfium`)
-  - OCR worker (`tesseract`)
-  - Advanced PDF worker (Python service using permissive libraries)
-- **Containerization & Environments:**
-  - **Docker is mandatory** across the stack: Docker Desktop on macOS for local development (orchestrated with Docker Compose) and Docker Engine on Ubuntu Oracle Cloud instances for deployment.
-  - **Separate Dockerfiles** per independently deployable service and worker, producing versioned multi-architecture images (`linux/amd64`, `linux/arm64`) that run identically locally and in Oracle Cloud.
-  - **Environment separation:** Distinct configurations for `development`, `testing`, and `production` via runtime environment injection (secrets are never baked into images).
-  - **Persistent volumes:** Restricted strictly to stateful platform data (e.g., PostgreSQL, required Redis state, monitoring/TLS certs); temporary user documents obey the automated deletion policy.
-  - **No Kubernetes** at this stage.
+- **Frontend:** Vanilla JavaScript, Tailwind CSS v4 (mobile-first PWA)
+- **Reverse Proxy:** Nginx 1.27 (TLS termination, 100 MB request ceiling, security headers, routing)
+- **Main Backend:** Node.js v22 + Fastify
+- **Database:** PostgreSQL 17
+- **Queue:** Redis 7 + BullMQ (added in M4)
+- **Containerization:** Mandatory Docker across Docker Desktop (macOS) and Docker Engine (Ubuntu Oracle Cloud), with separate per-service Dockerfiles, multi-arch images (`linux/amd64`, `linux/arm64`), and separate `dev` / `test` / `prod` Compose configurations (no Kubernetes).
 
-## Project Status
+## Local Setup
 
-Currently at **M0 (Baseline Audit & Plan)**. See [PROJECT_STATUS.md](./PROJECT_STATUS.md), [DECISIONS.md](./DECISIONS.md), [DEPENDENCIES.md](./DEPENDENCIES.md), and [CHANGELOG.md](./CHANGELOG.md).
+### 1. Configure Environment
+```bash
+cp .env.example .env
+# Edit .env with local development values (never commit .env)
+```
 
-## Local Setup (Planned for M1)
+### 2. Run Full Stack with Docker Desktop (Recommended)
+```bash
+# Development (builds locally, mounts source, exposes http://127.0.0.1:8080)
+docker compose --env-file .env \
+  -f infrastructure/docker/compose.base.yml \
+  -f infrastructure/docker/compose.dev.yml \
+  up --build
 
-Local services will be orchestrated via Docker Compose on Docker Desktop (macOS) using `.env` copied from `.env.example`. Setup commands and compose profiles will be added in **M1**.
+# Ephemeral Test Environment (tmpfs datastores, zero persistent volumes)
+docker compose -p aspirants-test --env-file .env \
+  -f infrastructure/docker/compose.base.yml \
+  -f infrastructure/docker/compose.test.yml \
+  up --build --abort-on-container-exit
+```
+
+### 3. Run Native Node.js Tests & Frontend Build
+```bash
+npm --prefix backend ci
+npm --prefix frontend ci
+npm run lint:syntax
+npm test
+npm run build:frontend
+```
+
+## Documentation
+
+- [PROJECT_STATUS.md](./PROJECT_STATUS.md) — Current milestone, completed work, blockers
+- [DECISIONS.md](./DECISIONS.md) — Architecture decision records
+- [DEPENDENCIES.md](./DEPENDENCIES.md) — Dependencies and licensing review
+- [API.md](./API.md) — API endpoints and contracts
+- [CHANGELOG.md](./CHANGELOG.md) — Release and milestone history
