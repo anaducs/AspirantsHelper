@@ -38,6 +38,7 @@ const envSchema = z.object({
   IMAGE_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.image).default(UPLOAD_LIMITS_MB.image),
   PDF_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.pdf).default(UPLOAD_LIMITS_MB.pdf),
   OCR_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(UPLOAD_LIMITS_MB.ocr).default(UPLOAD_LIMITS_MB.ocr),
+  TEMP_STORAGE_PATH: z.string().optional().default('/tmp/aspirants-helper-tmp'),
   IMAGE_WORKER_URL: z.string().optional().default('')
 });
 
@@ -108,6 +109,9 @@ export function loadConfig(rawEnv = process.env) {
     }),
     workers: Object.freeze({
       imageWorkerUrl: data.IMAGE_WORKER_URL.trim()
+    }),
+    storage: Object.freeze({
+      tempPath: data.TEMP_STORAGE_PATH.trim() || '/tmp/aspirants-helper-tmp'
     })
   });
 }
