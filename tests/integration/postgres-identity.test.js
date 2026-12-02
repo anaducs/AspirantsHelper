@@ -29,18 +29,28 @@ describe(
       }
     });
 
-    it('applies, rolls back, and re-applies migrations cleanly', async () => {
+    it('applies, rolls back, and re-applies migrations cleanly (including concurrent migrateUp calls)', async () => {
       const beforeStatus = await migrationStatus(db.pool);
       assert.ok(beforeStatus.applied.some((m) => m.version === '001_m2_identity_and_profiles'));
 
-      const rolledBack = await migrateDown(db.pool, 1);
-      assert.deepEqual(rolledBack, ['001_m2_identity_and_profiles']);
+      const appliedCount = beforeStatus.applied.length;
+      const expectedDownOrder = beforeStatus.applied.map((m) => m.version).reverse();
+      const expectedUpOrder = beforeStatus.applied.map((m) => m.version);
+
+      const rolledBack = await migrateDown(db.pool, appliedCount);
+      assert.deepEqual(rolledBack, expectedDownOrder);
 
       const afterDown = await migrationStatus(db.pool);
+      assert.equal(afterDown.applied.length, 0);
       assert.ok(afterDown.pending.some((m) => m.version === '001_m2_identity_and_profiles'));
 
-      const reApplied = await migrateUp(db.pool);
-      assert.deepEqual(reApplied, ['001_m2_identity_and_profiles']);
+      // Concurrent migrateUp calls must serialize safely via PostgreSQL advisory lock
+      const [firstUp, secondUp] = await Promise.all([migrateUp(db.pool), migrateUp(db.pool)]);
+      const combinedUp = [...firstUp, ...secondUp];
+      assert.deepEqual(combinedUp, expectedUpOrder);
+
+      const afterUp = await migrationStatus(db.pool);
+      assert.equal(afterUp.pending.length, 0);
     });
 
     it('persists guest transition, profile edits, and account deletion in PostgreSQL', async () => {

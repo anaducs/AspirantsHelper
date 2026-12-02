@@ -17,13 +17,13 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 
-export async function startBrowserTestServer() {
+export async function startBrowserTestServer(extraAppOpts = {}) {
   const identityRepo = createMemoryIdentityRepo();
   const config = loadConfig({ NODE_ENV: 'testing' });
   const stubDb = { configured: true, async healthCheck() { return { ok: true, status: 'up' }; }, async close() {} };
   const stubRedis = { configured: true, async healthCheck() { return { ok: true, status: 'up' }; }, async close() {} };
 
-  const app = await buildApp({ config, db: stubDb, redis: stubRedis, identityRepo });
+  const app = await buildApp({ config, db: stubDb, redis: stubRedis, identityRepo, ...extraAppOpts });
 
   // Serve frontend static files on the same origin for browser tests.
   app.get('/', async (_req, reply) => {
@@ -92,8 +92,13 @@ export async function startBrowserTestServer() {
 
 export async function openFrontendPage(baseUrl, jar = new CookieJar(), confirmHandler = () => true, pagePath = '/') {
   const html = await (await fetch(`${baseUrl}${pagePath}`)).text();
-  const isStudio = pagePath.includes('image-studio');
-  const scriptPaths = isStudio ? ['/tools/image-studio.js'] : ['/assets/js/app.js'];
+  const isImageStudio = pagePath.includes('image-studio');
+  const isPdfStudio = pagePath.includes('pdf-studio');
+  const scriptPaths = isImageStudio
+    ? ['/tools/image-studio.js']
+    : isPdfStudio
+      ? ['/tools/pdf-studio.js']
+      : ['/assets/js/app.js'];
 
   const dom = new JSDOM(html, {
     url: `${baseUrl}${pagePath}`,
@@ -132,7 +137,7 @@ export async function openFrontendPage(baseUrl, jar = new CookieJar(), confirmHa
     return res;
   };
 
-  if (isStudio) {
+  if (isImageStudio) {
     const engineCode = (await (await fetch(`${baseUrl}/tools/image-browser-engine.js`)).text())
       .replace(/export\s+function\s+/g, 'function ')
       .replace(/export\s+async\s+function\s+/g, 'async function ');
@@ -140,8 +145,8 @@ export async function openFrontendPage(baseUrl, jar = new CookieJar(), confirmHa
       .replace(/^\s*import\s+[^;]+;\s*/gm, '');
     dom.window.eval(`(async () => {\n${engineCode}\n${studioCode}\n})();`);
   } else {
-    const appJs = await (await fetch(`${baseUrl}${scriptPaths[0]}`)).text();
-    dom.window.eval(`(async () => {\n${appJs}\n})();`);
+    const scriptJs = await (await fetch(`${baseUrl}${scriptPaths[0]}`)).text();
+    dom.window.eval(`(async () => {\n${scriptJs}\n})();`);
   }
 
   return {

@@ -1,0 +1,28 @@
+{
+  "name": "@aspirants-helper/pdf-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated BullMQ PDF processing & cleanup worker for Aspirants Helper",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "bullmq": "^6.7.10",
+    "fastify": "^5.2.1",
+    "fflate": "^0.8.3",
+    "ioredis": "^5.6.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "pg": "^8.14.1",
+    "pino": "^9.6.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
+

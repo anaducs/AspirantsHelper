@@ -4,6 +4,14 @@ All notable changes to **Aspirants Helper** will be documented in this file.
 
 ## [Unreleased]
 
+### M4 — PDF Tools and Job System (`m4/pdf-tools-and-job-system`, 2026-12-02)
+- Added reversible database migration `002_m4_jobs_and_files` extending `temporary_jobs` with BullMQ queue metadata, progress, idempotency unique index, and all 8 job states (`CREATED` through `EXPIRED`).
+- Implemented private `LocalTempStorage` provider abstraction (`shared/storage/temp-storage.js`) with UUID keys, traversal guards, per-job scratch isolation, and automated expiry cleanup (`cleanup-queue`).
+- Built isolated BullMQ worker service `workers/pdf-worker` (`pdf-lib`, `qpdf`, `pdfjs-dist`, `@napi-rs/canvas`, `sharp`, `fflate`) and multi-arch `pdf-worker.Dockerfile` supporting all 14 PDF operations: merge, split, compress (lossless/raster), rotate, reorder, extract, delete pages, page numbers, watermarks, images-to-PDF, PDF-to-images, blank-page removal, deskew, and batch ZIP processing.
+- Implemented `/api/v1/pdf/*` and `/api/v1/jobs/*` endpoints with 50 MB PDF upload limit, `%PDF-` magic-byte checks, guest access, ownership isolation, cancellation, idempotency keys, and graceful `503` queue degradation.
+- Built responsive Standard PDF Toolkit UI (`frontend/tools/pdf-studio.html`, `pdf-studio.js`) with drag-and-drop uploads, page inspection/reordering, live progress polling, cancellation, job history, and downloads.
+- Added comprehensive M4 unit, real-PDF worker, API, security, browser, and live PostgreSQL + Redis/BullMQ CI integration tests, plus `SECURITY.md`, `DEPLOYMENT.md`, and `DATA_RETENTION.md`.
+
 ### M3 — Image Processing Tools (`m3/image-processing-tools`, 2026-12-01)
 - Added isolated `workers/image-worker` service (`sharp ^0.35.6`, `fflate ^0.8.3`) and multi-arch `image-worker.Dockerfile` wired into `compose.base.yml` / `dev` / `test` / `prod` and GitHub Actions CI.
 - Implemented server-side image processing (`/api/v1/image/*`: `presets`, `inspect`, `validate`, `process`, `resize`, `compress`, `crop`, `convert`, `add-text`, `compose`, `batch-zip`) with guest access, 20 MB upload ceiling, magic-byte validation, EXIF PII stripping, JFIF DPI embedding, binary-search target KB compression, name/DOB strip overlays, uniform-white signature paper cleanup, and batch ZIP downloads.

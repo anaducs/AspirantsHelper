@@ -1,7 +1,7 @@
 # Project Status (`PROJECT_STATUS.md`)
 
-- **Last Updated:** 2026-12-01
-- **Current Milestone:** M3 — Image Processing Tools (Implemented & verified locally on `m3/image-processing-tools`; pushing for CI verification)
+- **Last Updated:** 2026-12-02
+- **Current Milestone:** M4 — PDF Tools and Job System (Implemented & verified locally on `m4/pdf-tools-and-job-system`; pushing for CI verification)
 - **Configured Repository:** `git@github.com:anaducs/AspirantsHelper.git` (default branch: `main`)
 - **Working Directory:** `/Users/anandu/aspirant helper`
 
@@ -10,22 +10,26 @@
 ## Completed Milestones
 
 - **M0 — Baseline Audit & Plan:** Verified & pushed to `origin/main` (`c1c32f3`).
-- **M1 — Application Foundation:** Approved complete (`e798acf` on `m1/application-foundation`; CI run `46681076839` passed; PR ready into `main`).
-- **M2 — Identity and Profiles:** Approved complete (`05b5aa4` on `m2/identity-and-profiles`; CI run `46685777573` passed including browser tests; PR ready targeting `m1/application-foundation`).
+- **M1 — Application Foundation:** Merged into `main` via PR #1 (`80a99d2`).
+- **M2 — Identity and Profiles:** Merged into `main` via PR #2 (`9587cf4`).
+- **M3 — Image Processing Tools:** Implemented & CI green on `m3/image-processing-tools` (`2d1774b`, pending PR merge).
 
-## M3 Progress
+## M4 Progress
 
-- Implemented isolated `workers/image-worker` (`sharp ^0.35.6`, `fflate ^0.8.3`) and `image-worker.Dockerfile` wired into `compose.base.yml` / `dev` / `test` / `prod` and multi-arch CI.
-- Implemented `/api/v1/image/*` API routes (`presets`, `inspect`, `validate`, `process`, `resize`, `compress`, `crop`, `convert`, `add-text`, `compose`, `batch-zip`) with full guest access, 20 MB upload limits, magic-byte checks, EXIF PII stripping, JFIF DPI metadata, binary-search target KB compression, and graceful `503` worker degradation.
-- Built Photo & Signature Studio (`frontend/tools/image-studio.html`, `image-browser-engine.js`, `image-studio.js`) with offline browser Canvas preview/export and server Sharp workflows.
-- Updated `API.md`, `DECISIONS.md` (`ADR-008`), `DEPENDENCIES.md`, `README.md`, and `CHANGELOG.md`.
+- Added migration `002_m4_jobs_and_files` (`.up.sql` / `.down.sql`) extending `temporary_jobs` with BullMQ states, progress, idempotency, and temporary references.
+- Implemented `LocalTempStorage` provider (`shared/storage/temp-storage.js`) and `cleanup-queue` scheduled expiration deletion.
+- Implemented `workers/pdf-worker` (`pdf-lib`, `qpdf`, `pdfjs-dist`, `@napi-rs/canvas`, `sharp`, `fflate`) and `pdf-worker.Dockerfile` supporting all 14 standard PDF operations, bounded retries, exponential backoff, cancellation, and duplicate-output prevention.
+- Implemented `/api/v1/pdf/*` and `/api/v1/jobs/*` APIs with guest access, 50 MB PDF cap, ownership checks, and graceful degradation when Redis/worker is offline.
+- Built responsive Standard PDF Toolkit UI (`frontend/tools/pdf-studio.html`, `pdf-studio.js`).
+- Added [SECURITY.md](./SECURITY.md), [DEPLOYMENT.md](./DEPLOYMENT.md), [DATA_RETENTION.md](./DATA_RETENTION.md), and updated [API.md](./API.md), [DECISIONS.md](./DECISIONS.md), [DEPENDENCIES.md](./DEPENDENCIES.md), [README.md](./README.md), and [CHANGELOG.md](./CHANGELOG.md).
 
 ## Remaining Test Limitations
 
-- **Browser engine scope:** Browser-level flows run in `jsdom` + `tough-cookie` against a live Fastify server; CSS visual layout, browser-native `SameSite` policy enforcement, and real Chromium `<canvas>` pixel rasterization in `processImageInBrowser()` are not exercised in a real Chromium/WebKit engine locally (Playwright prebuilt browsers do not support macOS 12.7.6).
-- **Local Docker Desktop:** Containerized `docker compose up` integration runs via GitHub Actions CI until Docker Desktop is installed locally.
+- **Local `qpdf` CLI:** `qpdf` binary is installed inside `pdf-worker.Dockerfile` (Debian Bookworm) and verified via multi-arch Docker CI; on the local macOS host without `qpdf`, lossless compression tests exercise `pdf-lib` object-stream compression.
+- **Browser engine scope:** Browser-level flows run in `jsdom` + `tough-cookie` against a live Fastify server; CSS layout rendering and real Chromium `<canvas>` rasterization are not exercised in a real browser engine locally (Playwright prebuilt browsers do not support macOS 12.7.6).
+- **Local Docker Desktop:** Multi-arch Docker builds, Compose validation, and live PostgreSQL + Redis/BullMQ integration tests execute in GitHub Actions CI while Docker Desktop is absent locally.
 
 ## Next Actions
 
-1. Push `m3/image-processing-tools` and verify all GitHub Actions CI jobs pass (Node tests, live PostgreSQL integration, multi-arch `backend`/`frontend`/`image-worker` builds).
-2. Await owner approval for M1/M2/M3 merges and authorization before starting **M4 — PDF tools and job system**.
+1. Push `m4/pdf-tools-and-job-system` and verify all GitHub Actions CI jobs pass (Node/real-PDF/browser tests, live PostgreSQL 17 + Redis 7 BullMQ integration/recovery, and multi-arch `backend`/`frontend`/`image-worker`/`pdf-worker` builds).
+2. Await owner approval for M3/M4 PR merges and authorization before starting **M5 — Examination preset engine**.

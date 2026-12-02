@@ -41,6 +41,7 @@ services:
       IMAGE_MAX_UPLOAD_MB: ${IMAGE_MAX_UPLOAD_MB:-20}
       PDF_MAX_UPLOAD_MB: ${PDF_MAX_UPLOAD_MB:-50}
       OCR_MAX_UPLOAD_MB: ${OCR_MAX_UPLOAD_MB:-25}
+      TEMP_STORAGE_PATH: /var/lib/aspirants-helper/tmp
       IMAGE_WORKER_URL: http://image-worker:4001
     depends_on:
       postgres:
@@ -58,6 +59,22 @@ services:
       NODE_ENV: ${NODE_ENV:-development}
       IMAGE_WORKER_PORT: 4001
       LOG_LEVEL: ${LOG_LEVEL:-info}
+    networks:
+      - internal
+
+  pdf-worker:
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PDF_WORKER_PORT: 4002
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-aspirants_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-aspirants_helper}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      TEMP_STORAGE_PATH: /var/lib/aspirants-helper/tmp
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     networks:
       - internal
 

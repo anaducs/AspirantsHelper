@@ -55,11 +55,12 @@ npm ci
 npm --prefix backend ci
 npm --prefix frontend ci
 npm --prefix workers/image-worker ci
+npm --prefix workers/pdf-worker ci
 npm run lint:syntax
 npm test
 npm run test:browser
-# Optional live PostgreSQL integration suite:
-TEST_DATABASE_URL=postgresql://user:pass@127.0.0.1:5432/db npm run test:integration
+# Optional live PostgreSQL + Redis/BullMQ integration suite:
+TEST_DATABASE_URL=postgresql://user:pass@127.0.0.1:5432/db TEST_REDIS_URL=redis://127.0.0.1:6379 npm run test:integration
 npm run build:frontend
 ```
 
@@ -73,4 +74,7 @@ npm run build:frontend
 - [DECISIONS.md](./DECISIONS.md) — Architecture decision records
 - [DEPENDENCIES.md](./DEPENDENCIES.md) — Dependencies and licensing review
 - [API.md](./API.md) — API endpoints and contracts
+- [SECURITY.md](./SECURITY.md) — Security controls and reporting policy
+- [DATA_RETENTION.md](./DATA_RETENTION.md) — Ephemeral file lifecycle and retention policy
+- [DEPLOYMENT.md](./DEPLOYMENT.md) — Local Compose and production deployment/rollback guide
 - [CHANGELOG.md](./CHANGELOG.md) — Release and milestone history

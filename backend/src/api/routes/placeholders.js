@@ -1,8 +1,6 @@
 import { API_PREFIX } from '../../../../shared/constants/platform.js';
 
 const PLANNED_MODULES = [
-  { prefix: '/pdf', milestone: 'M4', description: 'Standard PDF processing tools' },
-  { prefix: '/jobs', milestone: 'M4', description: 'Async job orchestration and status' },
   { prefix: '/examinations', milestone: 'M5', description: 'Versioned examination requirements and presets' },
   { prefix: '/drive', milestone: 'M6', description: 'Optional Google Drive (drive.file + Picker) integration' },
   { prefix: '/ocr', milestone: 'M7', description: 'OCR and advanced document processing' }
