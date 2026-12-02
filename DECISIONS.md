@@ -65,3 +65,14 @@ This document records material architectural, security, infrastructure, and depe
   3. **Session-bound HMAC CSRF tokens:** Derive/verify `X-CSRF-Token` via `HMAC-SHA256(CSRF_SECRET, sessionId:nonce)` in constant time for authenticated state-changing requests.
   4. **Transactional guest-to-registered transition:** When registering or logging in with an active unconverted guest cookie, atomically mark `guest_sessions.converted_user_id` and transfer active non-expired `temporary_jobs` metadata to the registered account, then clear the guest cookie.
   5. **Optional profile & zero document storage:** `user_profiles` stores only optional personal preferences (`full_name`, `date_of_birth`, `preferred_language`, `exam_preferences`); uploaded files remain strictly outside PostgreSQL.
+
+## ADR-008: Hybrid Image Processing, Sharp Worker Isolation & Background Cleanup Scope (M3)
+- **Date:** 2026-12-01
+- **Status:** Accepted (M3)
+- **Context:** Image tools must run smoothly for guests on mobile devices while isolating heavy Sharp/libvips operations, ensuring accurate dimensions, DPI metadata, target KB sizes, and zero EXIF PII leakage.
+- **Decision:**
+  1. **Hybrid processing:** Lightweight single-image edits (crop, rotate, brightness/contrast, resize, name/DOB strip, JFIF DPI patching, target-KB binary search, live preview) run in-browser via HTML5 `<canvas>` (`frontend/tools/image-browser-engine.js`). Intensive operations (high-precision `mozjpeg` compression, photo+signature sheet composition, batch ZIP generation) run in an isolated `workers/image-worker` service (`sharp` + `fflate`).
+  2. **Graceful worker isolation:** In Docker Compose, `backend` delegates to `image-worker:4001` over the internal network (`IMAGE_WORKER_URL`). If `image-worker` goes offline, `/api/v1/image/*` returns `503 WORKER_UNAVAILABLE` without impacting `/health`, `/auth`, or unrelated tools.
+  3. **EXIF PII stripping + accurate DPI:** For JPEG outputs, Sharp encodes clean sRGB buffers without retaining camera/GPS EXIF segments and `patchJpegDpi` writes an exact JFIF APP0 DPI header.
+  4. **Background removal scope:** Deterministic uniform-white paper threshold cleanup is provided for scanned signatures (`cleanSignatureBackground`). Arbitrary ML portrait background segmentation is intentionally omitted in M3 to avoid shipping unreliable heuristics or heavy 100+ MB ONNX/WASM models on small VMs.
+  5. **Provisional presets:** Sample presets are explicitly tagged `provisional_default` with disclaimers until the versioned PostgreSQL examination preset engine lands in M5.

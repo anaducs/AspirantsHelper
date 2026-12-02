@@ -22,6 +22,16 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=128m
 
+  image-worker:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/image-worker.Dockerfile
+    environment:
+      NODE_ENV: testing
+      LOG_LEVEL: warn
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+
   nginx:
     build:
       context: ../..

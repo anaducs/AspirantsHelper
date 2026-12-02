@@ -4,15 +4,19 @@ All notable changes to **Aspirants Helper** will be documented in this file.
 
 ## [Unreleased]
 
+### M3 — Image Processing Tools (`m3/image-processing-tools`, 2026-12-01)
+- Added isolated `workers/image-worker` service (`sharp ^0.35.6`, `fflate ^0.8.3`) and multi-arch `image-worker.Dockerfile` wired into `compose.base.yml` / `dev` / `test` / `prod` and GitHub Actions CI.
+- Implemented server-side image processing (`/api/v1/image/*`: `presets`, `inspect`, `validate`, `process`, `resize`, `compress`, `crop`, `convert`, `add-text`, `compose`, `batch-zip`) with guest access, 20 MB upload ceiling, magic-byte validation, EXIF PII stripping, JFIF DPI embedding, binary-search target KB compression, name/DOB strip overlays, uniform-white signature paper cleanup, and batch ZIP downloads.
+- Added shared provisional preset validator (`shared/presets/default-presets.js`, `preset-validator.js`) clearly marked `provisional_default` until M5's versioned database presets.
+- Built mobile-first Photo & Signature Studio (`frontend/tools/image-studio.html`, `image-browser-engine.js`, `image-studio.js`) supporting offline browser Canvas previews/exports and server Sharp processing.
+- Added unit, Sharp worker, API/isolation, and browser-level Studio tests (`34/34` tests passing).
+
 ### M2 — Identity and Profiles (`m2/identity-and-profiles`, 2026-12-01)
 - Added reversible PostgreSQL migrations (`001_m2_identity_and_profiles.up.sql` / `.down.sql`) and CLI migration runner (`migrate:up`, `migrate:down`, `migrate:status`).
 - Added guest sessions (`POST /api/v1/auth/guest-session`, `GET /api/v1/auth/session`) with SHA-256-hashed 256-bit tokens, expiration, and guest work isolation.
-- Added optional registration, login, rotating refresh tokens with reuse revocation, logout, and permanent account deletion (`POST /api/v1/auth/register`, `login`, `refresh`, `logout`, `DELETE /api/v1/auth/account`) using Argon2id password hashing.
+- Added optional registration, login, rotating refresh tokens with reuse detection, logout, and permanent account deletion (`POST /api/v1/auth/register`, `login`, `refresh`, `logout`, `DELETE /api/v1/auth/account`) using Argon2id password hashing.
 - Added transactional guest-to-registered account transition preserving active non-expired guest-session work.
-- Added optional profile CRUD (`GET`, `PATCH`, `PUT`, `DELETE /api/v1/profile`).
-- Added session-bound HMAC CSRF protection (`X-CSRF-Token`), `HttpOnly`/`SameSite=Lax`/`Secure` cookie controls, and `@fastify/rate-limit` protections.
-- Updated mobile-first frontend UI (`frontend/index.html`, `frontend/assets/js/app.js`) with seamless guest initialization and optional account/profile controls.
-- Added M2 unit, API, security, browser-level (`jsdom` + `tough-cookie`), and live PostgreSQL integration tests plus CI Postgres test job.
+- Added optional profile CRUD (`GET`, `PATCH`, `PUT`, `DELETE /api/v1/profile`), session-bound HMAC CSRF protection, `@fastify/rate-limit`, and browser-level DOM/cookie tests (`jsdom` + `tough-cookie`).
 
 ### M1 — Application Foundation (`m1/application-foundation`, 2026-12-01)
 - Added shared platform constants (`shared/constants/platform.js`) for upload ceilings, retention targets, job states, and queue names.

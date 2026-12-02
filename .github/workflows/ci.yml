@@ -23,11 +23,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install root, backend, and frontend dependencies
+      - name: Install root, backend, frontend, and image-worker dependencies
         run: |
           npm ci
           npm --prefix backend ci
           npm --prefix frontend ci
+          npm --prefix workers/image-worker ci
 
       - name: Syntax check and unit/API/security tests
         run: |
@@ -109,5 +110,13 @@ jobs:
         with:
           context: .
           file: infrastructure/docker/frontend.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+
+      - name: Build multi-arch image-worker image (amd64 + arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/image-worker.Dockerfile
           platforms: linux/amd64,linux/arm64
           push: false

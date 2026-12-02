@@ -41,14 +41,25 @@ services:
       IMAGE_MAX_UPLOAD_MB: ${IMAGE_MAX_UPLOAD_MB:-20}
       PDF_MAX_UPLOAD_MB: ${PDF_MAX_UPLOAD_MB:-50}
       OCR_MAX_UPLOAD_MB: ${OCR_MAX_UPLOAD_MB:-25}
+      IMAGE_WORKER_URL: http://image-worker:4001
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      image-worker:
+        condition: service_healthy
     networks:
       - internal
       - edge
+
+  image-worker:
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      IMAGE_WORKER_PORT: 4001
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    networks:
+      - internal
 
   nginx:
     depends_on:

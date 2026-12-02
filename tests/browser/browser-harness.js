@@ -36,6 +36,27 @@ export async function startBrowserTestServer() {
     return readFileSync(join(FRONTEND_DIR, 'manifest.webmanifest'), 'utf8');
   });
 
+  app.get('/tools/*', async (req, reply) => {
+    const rel = req.params['*'];
+    if (!rel || rel.includes('..')) {
+      reply.code(400);
+      return { error: 'BAD_PATH' };
+    }
+    const target = resolve(FRONTEND_DIR, 'tools', rel);
+    if (!target.startsWith(resolve(FRONTEND_DIR, 'tools'))) {
+      reply.code(403);
+      return { error: 'FORBIDDEN' };
+    }
+    try {
+      const content = readFileSync(target, 'utf8');
+      reply.type(MIME_TYPES[extname(target)] || 'application/octet-stream');
+      return content;
+    } catch {
+      reply.code(404);
+      return 'Not found';
+    }
+  });
+
   app.get('/assets/*', async (req, reply) => {
     const rel = req.params['*'];
     if (!rel || rel.includes('..')) {
@@ -63,21 +84,29 @@ export async function startBrowserTestServer() {
     app,
     identityRepo,
     async close() {
+      app.server.closeAllConnections?.();
       await app.close();
     }
   };
 }
 
-export async function openFrontendPage(baseUrl, jar = new CookieJar(), confirmHandler = () => true) {
-  const html = await (await fetch(`${baseUrl}/`)).text();
-  const appJs = await (await fetch(`${baseUrl}/assets/js/app.js`)).text();
+export async function openFrontendPage(baseUrl, jar = new CookieJar(), confirmHandler = () => true, pagePath = '/') {
+  const html = await (await fetch(`${baseUrl}${pagePath}`)).text();
+  const isStudio = pagePath.includes('image-studio');
+  const scriptPaths = isStudio ? ['/tools/image-studio.js'] : ['/assets/js/app.js'];
 
   const dom = new JSDOM(html, {
-    url: `${baseUrl}/`,
+    url: `${baseUrl}${pagePath}`,
     runScripts: 'dangerously'
   });
 
   dom.window.confirm = confirmHandler;
+  dom.window.FormData = FormData;
+  dom.window.Blob = Blob;
+  dom.window.File = File;
+  if (!dom.window.URL.createObjectURL) {
+    dom.window.URL.createObjectURL = () => 'blob:mock-preview-url';
+  }
 
   // Wire window.fetch to the live Fastify HTTP server with a real CookieJar.
   dom.window.fetch = async (input, init = {}) => {
@@ -103,8 +132,17 @@ export async function openFrontendPage(baseUrl, jar = new CookieJar(), confirmHa
     return res;
   };
 
-  // Run frontend/assets/js/app.js in an isolated async function scope on window.
-  dom.window.eval(`(async () => {\n${appJs}\n})();`);
+  if (isStudio) {
+    const engineCode = (await (await fetch(`${baseUrl}/tools/image-browser-engine.js`)).text())
+      .replace(/export\s+function\s+/g, 'function ')
+      .replace(/export\s+async\s+function\s+/g, 'async function ');
+    const studioCode = (await (await fetch(`${baseUrl}/tools/image-studio.js`)).text())
+      .replace(/^\s*import\s+[^;]+;\s*/gm, '');
+    dom.window.eval(`(async () => {\n${engineCode}\n${studioCode}\n})();`);
+  } else {
+    const appJs = await (await fetch(`${baseUrl}${scriptPaths[0]}`)).text();
+    dom.window.eval(`(async () => {\n${appJs}\n})();`);
+  }
 
   return {
     dom,

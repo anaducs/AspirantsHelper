@@ -7,6 +7,8 @@ import { createLogger } from './config/logger.js';
 import { buildSessionResolver } from './auth/middleware.js';
 import { registerAuthRoutes } from './auth/routes.js';
 import { registerProfileRoutes } from './profiles/routes.js';
+import { createImageClient } from './image/client.js';
+import { registerImageRoutes } from './image/routes.js';
 import { createMemoryIdentityRepo } from './storage/repositories/memory-identity-repo.js';
 import { registerHealthRoutes } from './api/routes/health.js';
 import { registerModulePlaceholders } from './api/routes/placeholders.js';
@@ -15,9 +17,11 @@ import { registerModulePlaceholders } from './api/routes/placeholders.js';
  * Build and configure the Fastify application instance.
  * Accepts injected dependencies so tests can run cleanly with stubs or live containers.
  */
-export async function buildApp({ config, db, redis, identityRepo, logger }) {
+export async function buildApp({ config, db, redis, identityRepo, imageClient, logger }) {
   const appLogger = logger ?? createLogger(config.logLevel);
   const resolvedIdentityRepo = identityRepo ?? createMemoryIdentityRepo();
+  const resolvedImageClient =
+    imageClient ?? createImageClient({ imageWorkerUrl: config.workers?.imageWorkerUrl });
 
   const app = Fastify({
     loggerInstance: appLogger,
@@ -74,11 +78,13 @@ export async function buildApp({ config, db, redis, identityRepo, logger }) {
     request.log.error({ err: error, statusCode }, 'Request failed');
     reply.code(statusCode).send({
       error:
-        statusCode === 429
-          ? 'RATE_LIMITED'
-          : statusCode >= 500
-            ? 'INTERNAL_ERROR'
-            : 'REQUEST_ERROR',
+        error.code && typeof error.code === 'string' && !error.code.startsWith('FST_')
+          ? error.code
+          : statusCode === 429
+            ? 'RATE_LIMITED'
+            : statusCode >= 500
+              ? 'INTERNAL_ERROR'
+              : 'REQUEST_ERROR',
       message: config.isProd && statusCode >= 500 ? 'An unexpected error occurred.' : error.message
     });
   });
@@ -86,6 +92,7 @@ export async function buildApp({ config, db, redis, identityRepo, logger }) {
   await registerHealthRoutes(app, { config, db, redis });
   await registerAuthRoutes(app, { config, identityRepo: resolvedIdentityRepo });
   await registerProfileRoutes(app, { config, identityRepo: resolvedIdentityRepo });
+  await registerImageRoutes(app, { config, imageClient: resolvedImageClient });
   await registerModulePlaceholders(app);
 
   return app;

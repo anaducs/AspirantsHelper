@@ -55,9 +55,30 @@ Requires registered user + `X-CSRF-Token`. Clears optional profile fields back t
 
 ---
 
+## Image Processing Tools (M3 — Guest & Registered Access)
+
+All `/api/v1/image/*` endpoints allow guest access without mandatory registration, enforce a `20 MB` per-file upload ceiling and magic-byte validation (`JPEG`, `PNG`, `WebP`), strip EXIF PII, and never store uploaded or output images permanently.
+
+### `GET /api/v1/image/presets`
+Lists available provisional default presets (`verificationStatus: "provisional_default"`) and upload/batch limits (`200 OK`).
+
+### `POST /api/v1/image/inspect` and `POST /api/v1/image/validate`
+Multipart upload (`file`, optional `presetId` or `options` JSON). Returns actual dimensions, format, DPI density, byte size, and per-rule preset validation (`200 OK`, `400 INVALID_IMAGE_SIGNATURE`, `413 IMAGE_TOO_LARGE`).
+
+### `POST /api/v1/image/process` (and `/resize`, `/compress`, `/crop`, `/convert`, `/add-text`)
+Multipart upload (`file` + `options` JSON or flat form fields: `presetId`, `width`, `height`, `fit`, `cropLeft/Top/Width/Height`, `rotateDeg`, `flipHorizontal`, `flipVertical`, `brightness`, `contrast`, `cleanSignatureBackground`, `overlayName`, `overlayDateText`, `format`, `dpi`, `quality`, `minBytes`, `maxBytes`, `output=json|binary`).
+- Returns JSON (`{ imageBase64, mimeType, metadata, validation, warnings }`) or raw binary image with `X-Image-Metadata` header (`200 OK`, `503 WORKER_UNAVAILABLE` if remote worker is offline).
+
+### `POST /api/v1/image/compose`
+Multipart upload (`photo`, `signature`, `layout=vertical|horizontal`, `width`, `height`, `dpi`, `format`, `photoOverlay`). Combines photo and signature into a single sheet (`200 OK`).
+
+### `POST /api/v1/image/batch-zip`
+Multipart upload (`files` up to 20 images + `options`). Processes with bounded concurrency and streams an `application/zip` archive containing sanitized output files plus `manifest.json` (`200 OK`).
+
+---
+
 ## Planned Endpoints (Returning `501 NOT_IMPLEMENTED`)
 
-- `/api/v1/image/*` — **M3**
 - `/api/v1/pdf/*`, `/api/v1/jobs/*` — **M4**
 - `/api/v1/examinations/*` — **M5**
 - `/api/v1/drive/*` — **M6**

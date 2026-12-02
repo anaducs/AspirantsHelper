@@ -1,7 +1,7 @@
 # Project Status (`PROJECT_STATUS.md`)
 
 - **Last Updated:** 2026-12-01
-- **Current Milestone:** M2 — Identity and Profiles (Implemented & verified locally; pushing to `m2/identity-and-profiles` for CI verification)
+- **Current Milestone:** M3 — Image Processing Tools (Implemented & verified locally on `m3/image-processing-tools`; pushing for CI verification)
 - **Configured Repository:** `git@github.com:anaducs/AspirantsHelper.git` (default branch: `main`)
 - **Working Directory:** `/Users/anandu/aspirant helper`
 
@@ -10,27 +10,22 @@
 ## Completed Milestones
 
 - **M0 — Baseline Audit & Plan:** Verified & pushed to `origin/main` (`c1c32f3`).
-- **M1 — Application Foundation:** Approved complete (`e798acf` on `m1/application-foundation`; CI run `46681076839` passed; ready for PR merge into `main` upon owner approval).
+- **M1 — Application Foundation:** Approved complete (`e798acf` on `m1/application-foundation`; CI run `46681076839` passed; PR ready into `main`).
+- **M2 — Identity and Profiles:** Approved complete (`05b5aa4` on `m2/identity-and-profiles`; CI run `46685777573` passed including browser tests; PR ready targeting `m1/application-foundation`).
 
-## M2 Progress
+## M3 Progress
 
-- Cleaned up IDE-appended trailing whitespace on `m1/application-foundation` and branched `m2/identity-and-profiles`.
-- Built PostgreSQL schema migrations (`001_m2_identity_and_profiles.up.sql` / `.down.sql`) and transactional migrator CLI.
-- Implemented guest sessions, optional Argon2id registration/login, rotating refresh tokens with reuse detection, logout, permanent account deletion, optional profile CRUD, transactional guest-to-registered work transition, session-bound CSRF protection, and per-route rate limiting.
-- Wired mobile-first optional Account & Profile panel in `frontend/` without gating guest access.
-- Added unit, API, security, browser-level (`jsdom` + `tough-cookie`), and live PostgreSQL integration tests plus CI Postgres job.
+- Implemented isolated `workers/image-worker` (`sharp ^0.35.6`, `fflate ^0.8.3`) and `image-worker.Dockerfile` wired into `compose.base.yml` / `dev` / `test` / `prod` and multi-arch CI.
+- Implemented `/api/v1/image/*` API routes (`presets`, `inspect`, `validate`, `process`, `resize`, `compress`, `crop`, `convert`, `add-text`, `compose`, `batch-zip`) with full guest access, 20 MB upload limits, magic-byte checks, EXIF PII stripping, JFIF DPI metadata, binary-search target KB compression, and graceful `503` worker degradation.
+- Built Photo & Signature Studio (`frontend/tools/image-studio.html`, `image-browser-engine.js`, `image-studio.js`) with offline browser Canvas preview/export and server Sharp workflows.
+- Updated `API.md`, `DECISIONS.md` (`ADR-008`), `DEPENDENCIES.md`, `README.md`, and `CHANGELOG.md`.
 
 ## Remaining Test Limitations
 
-- **Browser engine scope:** Browser-level flows run in `jsdom` + `tough-cookie` against a live Fastify server; CSS visual layout, browser-native `SameSite` policy enforcement, and real `<canvas>` rendering are not exercised in a real Chromium/WebKit engine (Playwright prebuilt browsers do not support macOS 12.7.6).
+- **Browser engine scope:** Browser-level flows run in `jsdom` + `tough-cookie` against a live Fastify server; CSS visual layout, browser-native `SameSite` policy enforcement, and real Chromium `<canvas>` pixel rasterization in `processImageInBrowser()` are not exercised in a real Chromium/WebKit engine locally (Playwright prebuilt browsers do not support macOS 12.7.6).
 - **Local Docker Desktop:** Containerized `docker compose up` integration runs via GitHub Actions CI until Docker Desktop is installed locally.
-
-## Blockers & Pending Owner Decisions
-
-- **M1 PR Merge:** Merge `m1/application-foundation` into `main` when ready (awaiting owner approval).
-- **Local Docker Desktop:** Still optional for local container runtime while CI validates Docker multi-arch builds and PostgreSQL integration tests remotely.
 
 ## Next Actions
 
-1. Verify GitHub Actions CI passes on `m2/identity-and-profiles` (Node tests, live PostgreSQL integration + migrations, security audit, and multi-arch Docker builds).
-2. Await owner approval for M1/M2 PR merges and proceed to **M3 — Image tools**.
+1. Push `m3/image-processing-tools` and verify all GitHub Actions CI jobs pass (Node tests, live PostgreSQL integration, multi-arch `backend`/`frontend`/`image-worker` builds).
+2. Await owner approval for M1/M2/M3 merges and authorization before starting **M4 — PDF tools and job system**.

@@ -15,6 +15,7 @@ COPY infrastructure/nginx/default.conf /etc/nginx/conf.d/default.conf
 
 COPY --from=builder /build/frontend/index.html /usr/share/nginx/html/index.html
 COPY --from=builder /build/frontend/manifest.webmanifest /usr/share/nginx/html/manifest.webmanifest
+COPY --from=builder /build/frontend/tools/ /usr/share/nginx/html/tools/
 COPY --from=builder /build/frontend/assets/js/ /usr/share/nginx/html/assets/js/
 COPY --from=builder /build/frontend/assets/styles/app.css /usr/share/nginx/html/assets/styles/app.css
 

@@ -54,6 +54,7 @@ npm --prefix backend run migrate:down   # rolls back latest migration
 npm ci
 npm --prefix backend ci
 npm --prefix frontend ci
+npm --prefix workers/image-worker ci
 npm run lint:syntax
 npm test
 npm run test:browser
