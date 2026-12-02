@@ -11,25 +11,31 @@ export function createBullQueueManager({ redisUrl }) {
     return null;
   }
 
-  const connection = new Redis(redisUrl, {
-    maxRetriesPerRequest: null,
-    lazyConnect: true,
-    connectTimeout: 3_000,
-    enableOfflineQueue: false
-  });
-  connection.on('error', () => {});
+  const createConn = () => {
+    const conn = new Redis(redisUrl, {
+      maxRetriesPerRequest: null,
+      lazyConnect: true,
+      connectTimeout: 3_000,
+      enableOfflineQueue: false
+    });
+    conn.on('error', () => {});
+    return conn;
+  };
 
-  const pdfQueue = new Queue(QUEUE_NAMES.PDF, { connection });
-  const cleanupQueue = new Queue(QUEUE_NAMES.CLEANUP, { connection });
+  const pdfConn = createConn();
+  const cleanupConn = createConn();
+
+  const pdfQueue = new Queue(QUEUE_NAMES.PDF, { connection: pdfConn });
+  const cleanupQueue = new Queue(QUEUE_NAMES.CLEANUP, { connection: cleanupConn });
+  pdfQueue.on('error', () => {});
+  cleanupQueue.on('error', () => {});
 
   return {
     mode: 'bullmq',
 
     async enqueuePdfJob(jobId) {
       try {
-        if (connection.status === 'wait') {
-          await connection.connect();
-        }
+        await pdfQueue.waitUntilReady();
         await pdfQueue.add(
           'process-pdf',
           { jobId },
@@ -62,6 +68,7 @@ export function createBullQueueManager({ redisUrl }) {
 
     async enqueueCleanupNow() {
       try {
+        await cleanupQueue.waitUntilReady();
         await cleanupQueue.add('cleanup-expired-now', {}, { removeOnComplete: true, removeOnFail: true });
       } catch {
         // Ignore if Redis unreachable
@@ -70,9 +77,7 @@ export function createBullQueueManager({ redisUrl }) {
 
     async getWorkerHealth() {
       try {
-        if (connection.status === 'wait') {
-          await connection.connect();
-        }
+        await pdfQueue.waitUntilReady();
         const [workers, counts] = await Promise.all([pdfQueue.getWorkers(), pdfQueue.getJobCounts()]);
         return {
           queueAvailable: true,
@@ -90,9 +95,10 @@ export function createBullQueueManager({ redisUrl }) {
 
     async close() {
       await Promise.allSettled([pdfQueue.close(), cleanupQueue.close()]);
-      if (connection.status !== 'end') {
-        await connection.quit().catch(() => connection.disconnect());
-      }
+      await Promise.allSettled([
+        pdfConn.status !== 'end' ? pdfConn.quit().catch(() => pdfConn.disconnect()) : Promise.resolve(),
+        cleanupConn.status !== 'end' ? cleanupConn.quit().catch(() => cleanupConn.disconnect()) : Promise.resolve()
+      ]);
     }
   };
 }

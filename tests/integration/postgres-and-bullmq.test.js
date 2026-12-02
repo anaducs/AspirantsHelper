@@ -92,7 +92,10 @@ describe(
 
       const submitRes = await fetch(`${apiUrl}/api/v1/pdf/merge`, { method: 'POST', body: fd });
       assert.equal(submitRes.status, 202);
-      const guestCookie = submitRes.headers.get('set-cookie').split(';')[0];
+      const guestCookie = submitRes.headers
+        .getSetCookie()
+        .find((c) => c.startsWith('ah_guest_sid='))
+        .split(';')[0];
       const jobId = (await submitRes.json()).job.id;
 
       // Start worker now and verify queued job recovers and completes
