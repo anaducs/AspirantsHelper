@@ -18,6 +18,19 @@ All production and worker dependencies must be pinned via lockfiles, audited for
 | `zod` | `^4.6.7` | MIT | Runtime schema & env validation (upgraded from `<4.6.6` due to GHSA-mrhx-c7xc-m3w5) |
 | `argon2` | `^0.43.0` | MIT | Argon2id password hashing (ships `linux-x64` and `linux-arm64` prebuilds) |
 | `@fastify/rate-limit` | `^10.2.2` | MIT | Per-route & global rate limiting with Redis/memory fallback |
+| `bullmq` | `^6.7.10` | MIT | Redis-backed job queue producer for `pdf-queue` and `cleanup-queue` |
+
+### PDF Worker (`workers/pdf-worker/package.json` + `package-lock.json`)
+| Package / Binary | Version Constraint | License | Purpose |
+|---|---|---|---|
+| `bullmq` | `^6.7.10` | MIT | Redis-backed BullMQ workers (`pdf-queue`, `cleanup-queue`) |
+| `pdf-lib` | `^1.17.1` | MIT | PDF merge, split, rotate, reorder, extract, delete, page numbers, watermarks, images-to-PDF |
+| `pdfjs-dist` | `^6.5.438` | Apache-2.0 | PDF page rendering and text-layer inspection (blank-page/deskew/PDF-to-image) |
+| `@napi-rs/canvas` | `^1.2.1` | MIT | Native Skia canvas backend for `pdfjs-dist` (`darwin-arm64`, `linux-x64`, `linux-arm64` prebuilds) |
+| `qpdf` (Docker system pkg) | Debian Bookworm pkg | Apache-2.0 | Structural PDF lossless stream compression and linearization |
+| `sharp` | `^0.35.6` | Apache-2.0 | Raster image normalization, deskew rotation, and JPEG/PNG encoding |
+| `fflate` | `^0.8.3` | MIT | Split, PDF-to-images, and batch ZIP packaging |
+| `fastify`, `pg`, `ioredis`, `pino`, `zod` | Pinned | MIT | Worker health HTTP server, Postgres job state updates, Redis/BullMQ, validation |
 
 ### Image Worker (`workers/image-worker/package.json` + `package-lock.json`)
 | Package | Version Constraint | License | Purpose |

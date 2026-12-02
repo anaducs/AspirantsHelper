@@ -76,3 +76,14 @@ This document records material architectural, security, infrastructure, and depe
   3. **EXIF PII stripping + accurate DPI:** For JPEG outputs, Sharp encodes clean sRGB buffers without retaining camera/GPS EXIF segments and `patchJpegDpi` writes an exact JFIF APP0 DPI header.
   4. **Background removal scope:** Deterministic uniform-white paper threshold cleanup is provided for scanned signatures (`cleanSignatureBackground`). Arbitrary ML portrait background segmentation is intentionally omitted in M3 to avoid shipping unreliable heuristics or heavy 100+ MB ONNX/WASM models on small VMs.
   5. **Provisional presets:** Sample presets are explicitly tagged `provisional_default` with disclaimers until the versioned PostgreSQL examination preset engine lands in M5.
+
+## ADR-009: Permissive PDF Engine Stack, BullMQ Queues & Ephemeral File Storage (M4)
+- **Date:** 2026-12-02
+- **Status:** Accepted (M4)
+- **Context:** Standard PDF operations (including merge, split, compression, rendering, blank-page detection, and deskew) must run reliably in isolated containers without AGPL/GPL viral licenses or permanent document storage.
+- **Decision:**
+  1. **Permissive PDF stack:** Use `pdf-lib` (`MIT`) for structural/text/image PDF authoring and manipulation, `qpdf` (`Apache-2.0`) inside `pdf-worker.Dockerfile` for lossless stream compression/linearization, `pdfjs-dist` (`Apache-2.0`) + `@napi-rs/canvas` (`MIT`) + `sharp` (`Apache-2.0`) for rendering/blank-page/deskew pipelines, and `fflate` (`MIT`) for ZIP packaging. Avoid `PyMuPDF` (AGPL-3.0) and `poppler-utils` (GPL).
+  2. **BullMQ queues & at-least-once safety:** Run `pdf-queue` (concurrency 2, max 3 retries with exponential backoff, `lockDuration: 60s`) and `cleanup-queue` (10-minute repeatable sweep) in `workers/pdf-worker`. Use deterministic output paths (`outputs/<jobId>/result.<ext>`) and atomic writes so retries never emit duplicate files.
+  3. **Graceful degradation:** The main Fastify API remains operational if Redis or `pdf-worker` goes offline (`/api/v1/pdf/*` returns `503 QUEUE_UNAVAILABLE` cleanly while `/health`, `/auth`, and `/image/*` continue serving).
+  4. **Ephemeral `LocalTempStorage` abstraction:** Store temporary files on a private shared Docker volume under `TEMP_STORAGE_PATH` with UUID keys (`0600` files, `0700` dirs) behind a provider interface extensible to OCI Object Storage.
+  5. **Honest compression & deskew behaviour:** Lossless compression falls back to the original bytes with an explanatory note if recompression would inflate an already compact PDF; deskew targets scanned/tilted pages (`>= 0.5°` skew) and leaves straight digital vector pages untouched.

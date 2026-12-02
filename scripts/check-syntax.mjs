@@ -2,7 +2,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const ROOTS = ['backend/src', 'workers/image-worker/src', 'shared', 'frontend/assets/js', 'frontend/tools', 'tests'];
+const ROOTS = ['backend/src', 'workers/image-worker/src', 'workers/pdf-worker/src', 'shared', 'frontend/assets/js', 'frontend/tools', 'tests'];
 const files = [];
 
 function walk(dir) {

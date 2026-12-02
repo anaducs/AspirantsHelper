@@ -77,9 +77,42 @@ Multipart upload (`files` up to 20 images + `options`). Processes with bounded c
 
 ---
 
+## Standard PDF Processing & Job System (M4 — Guest & Registered Access)
+
+All `/api/v1/pdf/*` endpoints allow guest access without mandatory registration, enforce a `50 MB` per-file upload limit and `%PDF-` magic-byte checks (or `JPEG`/`PNG`/`WebP` for `images-to-pdf`), process asynchronously via BullMQ `pdf-queue`, and store inputs/outputs temporarily (`90 min` guests, `24 hr` registered users).
+
+### `POST /api/v1/pdf/inspect`
+Multipart upload (`file`). Returns `{ pageCount, sizeBytes, pages: [{ pageNumber, widthPt, heightPt, rotation }] }`.
+
+### PDF Operation Endpoints (`202 Accepted` Async Job Submission)
+All accept multipart uploads plus `params` JSON (or flat form fields) and optional `Idempotency-Key` header:
+- `POST /api/v1/pdf/merge`
+- `POST /api/v1/pdf/split` (`mode: individual | ranges`, `ranges: "1-2;3-4"`)
+- `POST /api/v1/pdf/compress` (`mode: lossless | raster`)
+- `POST /api/v1/pdf/rotate` (`angle: 90 | 180 | 270`, optional `pages`)
+- `POST /api/v1/pdf/reorder` (`order: [3,1,2]` or `"3,1,2"`)
+- `POST /api/v1/pdf/extract` (`pages: "1-3,5"`)
+- `POST /api/v1/pdf/delete-pages` (`pages: "2"`)
+- `POST /api/v1/pdf/page-numbers` (`position`, `format`, `startFrom`, `fontSize`, `margin`, optional `pages`)
+- `POST /api/v1/pdf/watermark` (`text`, `opacity`, `fontSize`, `angle`, `colorHex`, optional `pages`)
+- `POST /api/v1/pdf/images-to-pdf` (`pageSize: A4 | Letter | FitImage`, `orientation`, `margin`)
+- `POST /api/v1/pdf/pdf-to-images` (`format: png | jpeg`, `dpi`, `quality`, optional `pages`)
+- `POST /api/v1/pdf/remove-blank-pages` (optional `blankThresholdRatio`)
+- `POST /api/v1/pdf/deskew` (optional `dpi`, `minAngleDeg`)
+- `POST /api/v1/pdf/batch` (`operation: compress | rotate | page-numbers | watermark | remove-blank-pages | deskew`)
+
+### Job Endpoints
+- `POST /api/v1/jobs` — Unified multipart job creation (`operation`, `params`, files, optional `Idempotency-Key`)
+- `GET /api/v1/jobs/history` — Lists caller-owned jobs (`401` if no session)
+- `GET /api/v1/jobs/workers/health` — Reports Redis/BullMQ queue availability and active worker count
+- `GET /api/v1/jobs/:jobId` — Returns caller-owned job status, progress (`0–100`), error code, and sanitized output metadata (`404` if missing or owned by another user/guest)
+- `POST /api/v1/jobs/:jobId/cancel` — Cancels caller-owned queued/active job (`X-CSRF-Token` required) and cleans up temporary files
+- `GET /api/v1/jobs/:jobId/download` — Streams authorized temporary output (`PDF` or `ZIP`); returns `410 JOB_EXPIRED` after retention expiry
+
+---
+
 ## Planned Endpoints (Returning `501 NOT_IMPLEMENTED`)
 
-- `/api/v1/pdf/*`, `/api/v1/jobs/*` — **M4**
 - `/api/v1/examinations/*` — **M5**
 - `/api/v1/drive/*` — **M6**
 - `/api/v1/ocr/*` — **M7**

@@ -93,9 +93,9 @@ describe('M1 Health, Readiness & Metadata API', () => {
       redis: stubDatastore(true)
     });
 
-    const res = await app.inject({ method: 'POST', url: '/api/v1/pdf/merge' });
+    const res = await app.inject({ method: 'GET', url: '/api/v1/examinations/states' });
     assert.equal(res.statusCode, 501);
     assert.equal(res.json().error, 'NOT_IMPLEMENTED');
-    assert.equal(res.json().milestone, 'M4');
+    assert.equal(res.json().milestone, 'M5');
   });
 });
