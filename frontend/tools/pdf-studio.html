@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e3a8a">
+  <title>Standard PDF Toolkit — Aspirants Helper</title>
+  <link rel="stylesheet" href="/assets/styles/app.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased flex flex-col">
+  <header class="sticky top-0 z-20 bg-blue-950 text-white border-b border-blue-900">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2 text-sm font-semibold text-white hover:text-amber-300">
+        <span>&larr; Aspirants Helper</span>
+      </a>
+      <span class="text-xs text-blue-200">Standard PDF Toolkit (Guest Ready)</span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <div id="pdf-feedback" class="hidden rounded-lg px-3 py-2 text-xs"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-7 space-y-4 rounded-2xl bg-white border border-slate-200 p-5">
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="text-lg font-bold text-slate-900">PDF Job Workspace</h1>
+          <span id="worker-status-pill" class="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">Queue: Checking…</span>
+        </div>
+
+        <div>
+          <label for="pdf-operation" class="block text-xs font-medium text-slate-700">Operation</label>
+          <select id="pdf-operation" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="merge">Merge Multiple PDFs</option>
+            <option value="split">Split PDF (Individual Pages or Ranges)</option>
+            <option value="compress">Compress PDF</option>
+            <option value="rotate">Rotate Pages</option>
+            <option value="reorder">Reorder Pages</option>
+            <option value="extract">Extract Selected Pages</option>
+            <option value="delete-pages">Delete Selected Pages</option>
+            <option value="page-numbers">Add Page Numbers</option>
+            <option value="watermark">Add Text Watermark</option>
+            <option value="images-to-pdf">Convert Images to PDF</option>
+            <option value="pdf-to-images">Convert PDF Pages to Images (ZIP)</option>
+            <option value="remove-blank-pages">Remove Blank Pages</option>
+            <option value="deskew">Deskew Scanned Pages</option>
+            <option value="batch">Batch Process PDFs (ZIP)</option>
+          </select>
+        </div>
+
+        <div id="pdf-drop-zone" class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center space-y-2">
+          <p class="text-xs text-slate-700 font-medium">Drag &amp; drop files here or select from device (max 50 MB per file)</p>
+          <input id="pdf-files" type="file" multiple accept="application/pdf" class="mx-auto block text-xs text-slate-700">
+          <p id="selected-files-summary" class="text-xs text-slate-500">No files selected.</p>
+        </div>
+
+        <div id="page-inspector-box" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="inspect-summary" class="text-xs font-semibold text-slate-800"></span>
+            <span class="text-xs text-slate-500">Click Move Up/Down to reorder</span>
+          </div>
+          <ul id="page-order-list" class="space-y-1 max-h-40 overflow-y-auto text-xs"></ul>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="op-controls">
+          <div data-control="pages">
+            <label for="opt-pages" class="block text-xs font-medium text-slate-700">Pages / Ranges (e.g. 1-3,5)</label>
+            <input id="opt-pages" type="text" placeholder="all" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div data-control="order" class="hidden">
+            <label for="opt-order" class="block text-xs font-medium text-slate-700">Page Order (comma-separated)</label>
+            <input id="opt-order" type="text" placeholder="2,1,3" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+          </div>
+          <div data-control="split" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="opt-split-mode" class="block text-xs font-medium text-slate-700">Split Mode</label>
+              <select id="opt-split-mode" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+                <option value="individual">Individual Pages (ZIP)</option>
+                <option value="ranges">Custom Ranges (semicolon-separated)</option>
+              </select>
+            </div>
+            <div>
+              <label for="opt-split-ranges" class="block text-xs font-medium text-slate-700">Range Groups (e.g. 1-2;3-4)</label>
+              <input id="opt-split-ranges" type="text" placeholder="1-2;3-4" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+            </div>
+          </div>
+          <div data-control="compress" class="hidden">
+            <label for="opt-compress-mode" class="block text-xs font-medium text-slate-700">Compression Mode</label>
+            <select id="opt-compress-mode" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+              <option value="lossless">Lossless (qpdf / Object Streams)</option>
+              <option value="raster">Rasterize Scanned Pages (Smaller)</option>
+            </select>
+          </div>
+          <div data-control="rotate" class="hidden">
+            <label for="opt-angle" class="block text-xs font-medium text-slate-700">Rotation Angle</label>
+            <select id="opt-angle" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+              <option value="90">90° Clockwise</option>
+              <option value="180">180°</option>
+              <option value="270">90° Counter-Clockwise</option>
+            </select>
+          </div>
+          <div data-control="watermark" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="opt-wm-text" class="block text-xs font-medium text-slate-700">Watermark Text</label>
+              <input id="opt-wm-text" type="text" placeholder="FOR EXAM USE ONLY" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+            </div>
+            <div>
+              <label for="opt-wm-opacity" class="block text-xs font-medium text-slate-700">Opacity (0.05–0.85)</label>
+              <input id="opt-wm-opacity" type="number" step="0.05" min="0.05" max="0.85" value="0.25" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+            </div>
+            <div>
+              <label for="opt-wm-size" class="block text-xs font-medium text-slate-700">Font Size</label>
+              <input id="opt-wm-size" type="number" min="10" max="120" value="40" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+            </div>
+          </div>
+          <div data-control="page-numbers" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="opt-num-pos" class="block text-xs font-medium text-slate-700">Position</label>
+              <select id="opt-num-pos" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+                <option value="bottom-center">Bottom Center</option>
+                <option value="bottom-right">Bottom Right</option>
+                <option value="bottom-left">Bottom Left</option>
+                <option value="top-center">Top Center</option>
+              </select>
+            </div>
+            <div>
+              <label for="opt-num-format" class="block text-xs font-medium text-slate-700">Format</label>
+              <input id="opt-num-format" type="text" value="Page {n} of {total}" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+            </div>
+          </div>
+          <div data-control="images-to-pdf" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="opt-page-size" class="block text-xs font-medium text-slate-700">Page Size</label>
+              <select id="opt-page-size" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+                <option value="A4">A4</option>
+                <option value="Letter">Letter</option>
+                <option value="FitImage">Fit to Image</option>
+              </select>
+            </div>
+            <div>
+              <label for="opt-orientation" class="block text-xs font-medium text-slate-700">Orientation</label>
+              <select id="opt-orientation" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+                <option value="auto">Auto</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </div>
+          </div>
+          <div data-control="pdf-to-images" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="opt-img-format" class="block text-xs font-medium text-slate-700">Output Image Format</label>
+              <select id="opt-img-format" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+                <option value="png">PNG</option>
+                <option value="jpeg">JPEG</option>
+              </select>
+            </div>
+            <div>
+              <label for="opt-img-dpi" class="block text-xs font-medium text-slate-700">Render DPI (72–300)</label>
+              <input id="opt-img-dpi" type="number" min="72" max="300" value="150" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+            </div>
+          </div>
+          <div data-control="batch" class="hidden">
+            <label for="opt-batch-op" class="block text-xs font-medium text-slate-700">Batch Operation</label>
+            <select id="opt-batch-op" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+              <option value="compress">Compress PDFs</option>
+              <option value="rotate">Rotate PDFs</option>
+              <option value="page-numbers">Add Page Numbers</option>
+              <option value="watermark">Add Watermark</option>
+              <option value="remove-blank-pages">Remove Blank Pages</option>
+              <option value="deskew">Deskew Scanned Pages</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button id="submit-pdf-job-btn" type="button" class="rounded-lg bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+            Start PDF Job
+          </button>
+        </div>
+      </section>
+
+      <section class="lg:col-span-5 space-y-4 rounded-2xl bg-white border border-slate-200 p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Active Job &amp; Output</h2>
+          <button id="cancel-job-btn" type="button" disabled class="rounded-lg border border-red-300 bg-red-50 disabled:opacity-40 px-2.5 py-1 text-xs font-semibold text-red-700">
+            Cancel Job
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="job-status-text" class="font-semibold text-slate-800">No active job</span>
+            <span id="job-progress-text" class="text-slate-600">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div id="job-progress-bar" class="h-full bg-blue-700 w-0 transition-all"></div>
+          </div>
+          <p id="job-meta-text" class="text-xs text-slate-600"></p>
+          <a id="download-output-link" href="#" class="hidden inline-block rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-600">
+            Download Output
+          </a>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Session Job History</h3>
+            <button id="refresh-history-btn" type="button" class="text-xs text-blue-700 hover:underline">Refresh</button>
+          </div>
+          <ul id="job-history-list" class="space-y-2 text-xs text-slate-700"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/tools/pdf-studio.js"></script>
+</body>
+</html>
+

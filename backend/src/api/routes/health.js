@@ -39,7 +39,7 @@ export async function registerHealthRoutes(app, { config, db, redis }) {
       auth: 'active',
       profiles: 'active',
       imageTools: 'active',
-      pdfTools: 'planned-m4',
+      pdfTools: 'active',
       examinations: 'planned-m5',
       googleDrive: 'planned-m6',
       ocr: 'planned-m7'

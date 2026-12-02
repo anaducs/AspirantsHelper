@@ -3,13 +3,18 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
+import { createLocalTempStorage } from '../../shared/storage/temp-storage.js';
 import { createLogger } from './config/logger.js';
 import { buildSessionResolver } from './auth/middleware.js';
 import { registerAuthRoutes } from './auth/routes.js';
 import { registerProfileRoutes } from './profiles/routes.js';
 import { createImageClient } from './image/client.js';
 import { registerImageRoutes } from './image/routes.js';
+import { createBullQueueManager } from './jobs/queue-manager.js';
+import { registerJobRoutes } from './jobs/routes.js';
+import { registerPdfRoutes } from './pdf/routes.js';
 import { createMemoryIdentityRepo } from './storage/repositories/memory-identity-repo.js';
+import { createMemoryJobsRepo } from './storage/repositories/memory-jobs-repo.js';
 import { registerHealthRoutes } from './api/routes/health.js';
 import { registerModulePlaceholders } from './api/routes/placeholders.js';
 
@@ -17,9 +22,24 @@ import { registerModulePlaceholders } from './api/routes/placeholders.js';
  * Build and configure the Fastify application instance.
  * Accepts injected dependencies so tests can run cleanly with stubs or live containers.
  */
-export async function buildApp({ config, db, redis, identityRepo, imageClient, logger }) {
+export async function buildApp({
+  config,
+  db,
+  redis,
+  identityRepo,
+  jobsRepo,
+  tempStorage,
+  queueManager,
+  imageClient,
+  pdfInspector,
+  logger
+}) {
   const appLogger = logger ?? createLogger(config.logLevel);
   const resolvedIdentityRepo = identityRepo ?? createMemoryIdentityRepo();
+  const resolvedJobsRepo = jobsRepo ?? createMemoryJobsRepo();
+  const resolvedTempStorage = tempStorage ?? createLocalTempStorage(config.storage?.tempPath || '/tmp/aspirants-helper-tmp');
+  const resolvedQueueManager =
+    queueManager !== undefined ? queueManager : createBullQueueManager({ redisUrl: config.redisUrl });
   const resolvedImageClient =
     imageClient ?? createImageClient({ imageWorkerUrl: config.workers?.imageWorkerUrl });
 
@@ -92,8 +112,38 @@ export async function buildApp({ config, db, redis, identityRepo, imageClient, l
   await registerHealthRoutes(app, { config, db, redis });
   await registerAuthRoutes(app, { config, identityRepo: resolvedIdentityRepo });
   await registerProfileRoutes(app, { config, identityRepo: resolvedIdentityRepo });
-  await registerImageRoutes(app, { config, imageClient: resolvedImageClient });
+
+  // Encapsulate multipart limits per domain (20 MB image vs 50 MB PDF)
+  await app.register(async (imageScope) => {
+    await registerImageRoutes(imageScope, { config, imageClient: resolvedImageClient });
+  });
+
+  await app.register(async (pdfScope) => {
+    await registerPdfRoutes(pdfScope, {
+      config,
+      identityRepo: resolvedIdentityRepo,
+      jobsRepo: resolvedJobsRepo,
+      tempStorage: resolvedTempStorage,
+      queueManager: resolvedQueueManager,
+      pdfInspector
+    });
+  });
+
+  await registerJobRoutes(app, {
+    config,
+    identityRepo: resolvedIdentityRepo,
+    jobsRepo: resolvedJobsRepo,
+    tempStorage: resolvedTempStorage,
+    queueManager: resolvedQueueManager
+  });
+
   await registerModulePlaceholders(app);
+
+  if (resolvedQueueManager?.close) {
+    app.addHook('onClose', async () => {
+      await resolvedQueueManager.close();
+    });
+  }
 
   return app;
 }
