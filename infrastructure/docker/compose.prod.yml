@@ -26,6 +26,8 @@ services:
     image: ${IMAGE_REGISTRY:-ghcr.io/anaducs}/aspirants-helper-backend:${APP_VERSION:?APP_VERSION is required}
     restart: unless-stopped
     read_only: true
+    volumes:
+      - temp_prod_storage:/var/lib/aspirants-helper/tmp
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=128m
     environment:
@@ -50,6 +52,22 @@ services:
         limits:
           memory: 512M
 
+  pdf-worker:
+    image: ${IMAGE_REGISTRY:-ghcr.io/anaducs}/aspirants-helper-pdf-worker:${APP_VERSION:?APP_VERSION is required}
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - temp_prod_storage:/var/lib/aspirants-helper/tmp
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
   nginx:
     image: ${IMAGE_REGISTRY:-ghcr.io/anaducs}/aspirants-helper-frontend:${APP_VERSION:?APP_VERSION is required}
     restart: unless-stopped
@@ -66,4 +84,5 @@ services:
 volumes:
   pg_prod_data:
   redis_prod_data:
+  temp_prod_storage:
   nginx_certs:

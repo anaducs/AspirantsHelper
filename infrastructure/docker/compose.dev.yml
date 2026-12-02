@@ -21,6 +21,7 @@ services:
     volumes:
       - ../../backend/src:/app/backend/src:ro
       - ../../shared:/app/shared:ro
+      - temp_dev_storage:/var/lib/aspirants-helper/tmp
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=128m
 
@@ -37,6 +38,20 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=128m
 
+  pdf-worker:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/pdf-worker.Dockerfile
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    volumes:
+      - ../../workers/pdf-worker/src:/app/workers/pdf-worker/src:ro
+      - ../../shared:/app/shared:ro
+      - temp_dev_storage:/var/lib/aspirants-helper/tmp
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+
   nginx:
     build:
       context: ../..
@@ -47,3 +62,4 @@ services:
 volumes:
   pg_dev_data:
   redis_dev_data:
+  temp_dev_storage:

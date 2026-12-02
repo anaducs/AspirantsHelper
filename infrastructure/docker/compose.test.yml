@@ -19,6 +19,8 @@ services:
     environment:
       NODE_ENV: testing
       LOG_LEVEL: warn
+    volumes:
+      - temp_test_storage:/var/lib/aspirants-helper/tmp
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=128m
 
@@ -32,9 +34,24 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=128m
 
+  pdf-worker:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/pdf-worker.Dockerfile
+    environment:
+      NODE_ENV: testing
+      LOG_LEVEL: warn
+    volumes:
+      - temp_test_storage:/var/lib/aspirants-helper/tmp
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+
   nginx:
     build:
       context: ../..
       dockerfile: infrastructure/docker/frontend.Dockerfile
     ports:
       - "127.0.0.1:18080:80"
+
+volumes:
+  temp_test_storage:

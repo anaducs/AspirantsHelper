@@ -23,12 +23,13 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install root, backend, frontend, and image-worker dependencies
+      - name: Install root, backend, frontend, image-worker, and pdf-worker dependencies
         run: |
           npm ci
           npm --prefix backend ci
           npm --prefix frontend ci
           npm --prefix workers/image-worker ci
+          npm --prefix workers/pdf-worker ci
 
       - name: Syntax check and unit/API/security tests
         run: |
@@ -57,6 +58,15 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -64,12 +74,15 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install backend dependencies
-        run: npm --prefix backend ci
+      - name: Install backend and pdf-worker dependencies
+        run: |
+          npm --prefix backend ci
+          npm --prefix workers/pdf-worker ci
 
-      - name: Run migrations & live PostgreSQL integration tests
+      - name: Run migrations & live PostgreSQL + Redis/BullMQ integration tests
         env:
           TEST_DATABASE_URL: postgresql://aspirants_test:ci-test-password@127.0.0.1:5432/aspirants_test
+          TEST_REDIS_URL: redis://127.0.0.1:6379
         run: npm run test:integration
 
   verify-docker-multiarch:
@@ -118,5 +131,13 @@ jobs:
         with:
           context: .
           file: infrastructure/docker/image-worker.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+
+      - name: Build multi-arch pdf-worker image (amd64 + arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/pdf-worker.Dockerfile
           platforms: linux/amd64,linux/arm64
           push: false
